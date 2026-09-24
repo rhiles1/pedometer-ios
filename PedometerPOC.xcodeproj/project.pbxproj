@@ -12,11 +12,13 @@
 		0F7CAD7AC0D41C62FA724E29 /* LocalStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05295E953AD13AC4D05D794A /* LocalStore.swift */; };
 		14C3DE61473693A952363353 /* SocialModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E06D2CE3475E9624074F106D /* SocialModel.swift */; };
 		22E9A4DD15A789DA5E2B1F8C /* DayBoundaryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB2A1D18AD9B668EDEB0907A /* DayBoundaryService.swift */; };
+		24952E76D80BB4B199AA1A28 /* GroupRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82649536FF9B192F00EFC42E /* GroupRepository.swift */; };
 		2F4539861554AE3F7DBF74A5 /* SecureStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AE3A1EE076C9ED614E9B260 /* SecureStore.swift */; };
 		39FED23918EF6012C07FC82A /* GoalService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BEF306AA2E6616E49A6BAB2 /* GoalService.swift */; };
 		4B44CD48DAC15D66ECEBD217 /* AvatarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 938364DF7B368DA9ECFE8643 /* AvatarTests.swift */; };
 		4E51208F0F7935E4119DA7BD /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87A29510DC3C12D57C8DE42F /* AppModel.swift */; };
 		5687438B6C4CB83D707503E4 /* StepTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C43A56D35131D8645D7962EB /* StepTests.swift */; };
+		7C00AE54D02DBA6A4AE4309E /* GroupsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 621E677D08E3D3298B03F13C /* GroupsView.swift */; };
 		7D413931AD4251E8B7ED4E50 /* PedometerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27EF4B891D13921E369C368E /* PedometerApp.swift */; };
 		8DE6354822802BF2423EF65A /* NavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C6CCC7D9A5435F797CFD43A /* NavigationTests.swift */; };
 		9943E8DD1E111618A10D57C4 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = C9FB54BE167874BA39DE7B42 /* Supabase */; };
@@ -51,7 +53,9 @@
 		419806AE7502BFB53E81EADD /* PedometerPOC.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PedometerPOC.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4AE3A1EE076C9ED614E9B260 /* SecureStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureStore.swift; sourceTree = "<group>"; };
 		4BEF306AA2E6616E49A6BAB2 /* GoalService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoalService.swift; sourceTree = "<group>"; };
+		621E677D08E3D3298B03F13C /* GroupsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupsView.swift; sourceTree = "<group>"; };
 		6FA06953177479B5D5275AA2 /* PedometerPOC.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PedometerPOC.entitlements; sourceTree = "<group>"; };
+		82649536FF9B192F00EFC42E /* GroupRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupRepository.swift; sourceTree = "<group>"; };
 		8265224620F6FDC6D44CFA32 /* GoalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoalTests.swift; sourceTree = "<group>"; };
 		87A29510DC3C12D57C8DE42F /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		938364DF7B368DA9ECFE8643 /* AvatarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarTests.swift; sourceTree = "<group>"; };
@@ -117,6 +121,7 @@
 		53DE54D233EB6F381CAE51BE /* Data */ = {
 			isa = PBXGroup;
 			children = (
+				82649536FF9B192F00EFC42E /* GroupRepository.swift */,
 				05295E953AD13AC4D05D794A /* LocalStore.swift */,
 				4AE3A1EE076C9ED614E9B260 /* SecureStore.swift */,
 				E06D2CE3475E9624074F106D /* SocialModel.swift */,
@@ -177,6 +182,7 @@
 		DD079583F613612F15470221 /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				621E677D08E3D3298B03F13C /* GroupsView.swift */,
 				D6465A900B084E4C4C6EAF52 /* HistoryView.swift */,
 				9FDE45650012FC98FED79944 /* ProfileView.swift */,
 			);
@@ -313,6 +319,8 @@
 				4E51208F0F7935E4119DA7BD /* AppModel.swift in Sources */,
 				22E9A4DD15A789DA5E2B1F8C /* DayBoundaryService.swift in Sources */,
 				39FED23918EF6012C07FC82A /* GoalService.swift in Sources */,
+				24952E76D80BB4B199AA1A28 /* GroupRepository.swift in Sources */,
+				7C00AE54D02DBA6A4AE4309E /* GroupsView.swift in Sources */,
 				01847327FC247C769538118D /* HistoryView.swift in Sources */,
 				0F7CAD7AC0D41C62FA724E29 /* LocalStore.swift in Sources */,
 				7D413931AD4251E8B7ED4E50 /* PedometerApp.swift in Sources */,

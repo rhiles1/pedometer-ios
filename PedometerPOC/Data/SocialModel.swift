@@ -20,6 +20,8 @@ struct AvatarParams: Encodable { let p_path: String? }
 
 @MainActor @Observable final class SocialModel {
     let client: SupabaseClient?
+    var groups: [WalkingGroup] = []
+    var groupRepository: GroupRepository? { client.map { GroupRepository(client: $0) } }
     var userID: UUID?
     var profile: Profile?
     var avatar: Data?
@@ -108,10 +110,15 @@ struct AvatarParams: Encodable { let p_path: String? }
         avatar = nil; profile?.avatar_path = nil
         if let old { try await client.storage.from("avatars").remove(paths: [old]) }
     }
+    func loadGroups() async {
+        guard let captured = userID, let groupRepository else { groups = []; return }
+        do { let result = try await groupRepository.groups(); guard userID == captured else { return }; groups = result; error = nil }
+        catch { self.error = error.localizedDescription }
+    }
     func signOut() async throws {
         guard let client else { return }
         try await client.auth.signOut(scope: .local)
-        userID = nil; profile = nil; avatar = nil; profileFetchedAt = nil
+        groups = []; userID = nil; profile = nil; avatar = nil; profileFetchedAt = nil
     }
 }
 

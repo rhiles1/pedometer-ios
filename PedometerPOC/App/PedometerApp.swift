@@ -38,7 +38,7 @@ struct RootView: View {
             NavigationStack { TodayView(model: model) }.tabItem { Label("Today", systemImage: "figure.walk") }
             NavigationStack { HistoryView(model: model) }
                 .tabItem { Label("History", systemImage: "chart.bar") }
-            NavigationStack { ContentUnavailableView("Private walking groups", systemImage: "person.3", description: Text("Account setup will appear here.")).navigationTitle("Groups") }
+            NavigationStack { GroupsView(model: model) }
                 .tabItem { Label("Groups", systemImage: "person.3") }
             NavigationStack { ProfileView(model: model) }
                 .tabItem { Label("Profile", systemImage: "person.crop.circle") }
