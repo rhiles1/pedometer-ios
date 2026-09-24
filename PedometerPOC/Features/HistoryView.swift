@@ -1,0 +1,82 @@
+import SwiftUI
+import Charts
+
+struct HistoryView: View {
+    @Bindable var model: AppModel
+    @State private var count = 7
+    var days: [DayInterval] { model.boundaries.days(ending: model.now, count: count) }
+    var body: some View {
+        List {
+            Picker("History range", selection: $count) { Text("7 days").tag(7); Text("30 days").tag(30) }.pickerStyle(.segmented)
+            Chart(days.reversed(), id: \.label) { interval in
+                if let reading = model.snapshots.first(where: { $0.label == interval.label }) {
+                    BarMark(x: .value("Date", interval.label), y: .value("Steps", reading.steps))
+                        .foregroundStyle(.teal)
+                        .accessibilityLabel("\(interval.label), \(reading.steps) steps")
+                }
+            }.chartXAxis(.hidden).frame(height: 150).accessibilityLabel("Daily steps. Missing days have no bar. See the list for coverage.")
+            Section {
+                ForEach(days, id: \.label) { interval in
+                    let reading = model.snapshots.first { $0.label == interval.label }
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack {
+                            Text(interval.label).font(.headline)
+                            Spacer()
+                            Text(reading.map { "\($0.steps.formatted()) steps" } ?? "No data")
+                        }
+                        if let reading {
+                            let goal = model.goals.first { $0.label == interval.label }?.target
+                            if let goal {
+                                Text("Goal \(goal.formatted()) · \(reading.steps >= goal ? "Reached" : "Not reached")")
+                            } else { Text("Before goal tracking · No goal assigned") }
+                            if reading.coverage != "complete" && interval.end <= model.now { Text("Partial coverage").foregroundStyle(.orange) }
+                        } else {
+                            Text(interval.start < model.now.addingTimeInterval(-604800) ? "Not saved; no longer retrievable from this iPhone" : "Not retrieved from this iPhone")
+                                .foregroundStyle(.secondary)
+                        }
+                    }.font(.caption).accessibilityElement(children: .combine)
+                }
+            } header: { Text(model.settings.timezone) } footer: {
+                Text("Gaps are unknown, not zero. Saved history stays on this phone. Uninstalling can lose older history; cloud sharing is not a full history backup.")
+            }
+        }.navigationTitle("History").refreshable { await model.refresh() }
+    }
+}
+
+struct GoalEditor: View {
+    @Bindable var model: AppModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var target = "8000"
+    @State private var timezone = TimeZone.current.identifier
+    @State private var error: String?
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Your daily goal") {
+                    TextField("Steps", text: $target).keyboardType(.numberPad).accessibilityIdentifier("goalInput")
+                    HStack {
+                        ForEach([5000, 8000, 10000], id: \.self) { value in
+                            Button(value.formatted()) { target = String(value) }.buttonStyle(.bordered)
+                        }
+                    }
+                    Text("8,000 is a starting suggestion, not medical advice.").font(.footnote)
+                }
+                Section("Your day") {
+                    if model.settings.startedAt == nil {
+                        Picker("Home timezone", selection: $timezone) {
+                            ForEach(TimeZone.knownTimeZoneIdentifiers, id: \.self) { Text($0).tag($0) }
+                        }
+                    } else { Text(model.settings.timezone) }
+                    Text("Your home timezone stays fixed for this POC, including when you travel. Goal changes affect today and future days.").font(.footnote)
+                }
+                if let error { Text(error).foregroundStyle(.red) }
+                Button("Save goal") {
+                    guard let value = Int(target), (1...100000).contains(value) else { error = "Enter a whole number from 1 to 100,000."; return }
+                    if model.settings.startedAt == nil { model.settings.timezone = timezone }
+                    do { try model.setGoal(value); dismiss() } catch { self.error = error.localizedDescription }
+                }.accessibilityIdentifier("saveGoal")
+            }.navigationTitle("Personal goal").toolbar { Button("Cancel") { dismiss() } }
+            .onAppear { target = String(model.settings.goal); timezone = model.settings.timezone }
+        }
+    }
+}

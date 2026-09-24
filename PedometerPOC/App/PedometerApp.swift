@@ -14,7 +14,7 @@ struct PedometerApp: App {
             }.task {
                 guard model == nil, startupError == nil else { return }
                 do {
-                    let schema = Schema([StepDaySnapshot.self, PersonalSettings.self])
+                    let schema = Schema([StepDaySnapshot.self, PersonalSettings.self, GoalDaySnapshot.self])
                     #if DEMO
                     let configuration = ModelConfiguration("Demo", schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
                     let provider: any StepProvider = MockStepProvider()
@@ -36,7 +36,7 @@ struct RootView: View {
     var body: some View {
         TabView {
             NavigationStack { TodayView(model: model) }.tabItem { Label("Today", systemImage: "figure.walk") }
-            NavigationStack { List(model.snapshots, id: \.key) { day in LabeledContent(day.label, value: "\(day.steps) steps") }.navigationTitle("History") }
+            NavigationStack { HistoryView(model: model) }
                 .tabItem { Label("History", systemImage: "chart.bar") }
             NavigationStack { ContentUnavailableView("Private walking groups", systemImage: "person.3", description: Text("Account setup will appear here.")).navigationTitle("Groups") }
                 .tabItem { Label("Groups", systemImage: "person.3") }
@@ -63,6 +63,7 @@ struct RootView: View {
 
 struct TodayView: View {
     @Bindable var model: AppModel
+    @State private var showGoal = false
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
@@ -71,8 +72,10 @@ struct TodayView: View {
                     .font(.system(size: 76, weight: .bold, design: .rounded)).minimumScaleFactor(0.5)
                     .accessibilityLabel(model.today.map { "\($0.steps) steps today" } ?? "Steps unavailable")
                 Text("steps today").font(.title3)
+                Button(model.settings.startedAt == nil ? "Choose goal & home timezone" : "Edit personal goal") { showGoal = true }
                 if let day = model.today {
                     ProgressView(value: min(Double(day.steps) / Double(model.settings.goal), 1))
+                    Text("\(Int(Double(day.steps) / Double(model.settings.goal) * 100))% of your goal").font(.headline)
                     Text("\(max(0, model.settings.goal - day.steps).formatted()) to your \(model.settings.goal.formatted()) goal")
                     Text("Measured through \(day.measuredThrough.formatted(date: .omitted, time: .shortened))").font(.caption)
                 }
@@ -80,7 +83,7 @@ struct TodayView: View {
                 if let error = model.sensorError { Label(error, systemImage: "exclamationmark.triangle") }
                 if let error = model.storageError { Label(error, systemImage: "externaldrive.badge.exclamationmark") }
                 if !model.settings.motionEnabled {
-                    Button("Enable Motion & Fitness") { Task { await model.enableMotion() } }.buttonStyle(.borderedProminent)
+                    Button("Enable Motion & Fitness") { Task { await model.enableMotion() } }.buttonStyle(.borderedProminent).disabled(model.settings.startedAt == nil)
                 } else if model.motionState == .denied {
                     Link("Open Settings", destination: URL(string: UIApplication.openSettingsURLString)!)
                 } else {
@@ -88,6 +91,6 @@ struct TodayView: View {
                 }
                 Text("Open the app regularly to save recent history. Your iPhone keeps only about seven days available for retrieval.").font(.footnote).foregroundStyle(.secondary)
             }.padding(24)
-        }.navigationTitle("Today")
+        }.navigationTitle("Today").sheet(isPresented: $showGoal) { GoalEditor(model: model) }
     }
 }

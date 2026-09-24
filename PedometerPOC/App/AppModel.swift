@@ -7,6 +7,7 @@ import SwiftData
     let provider: any StepProvider
     var settings: PersonalSettings
     var snapshots: [StepDaySnapshot] = []
+    var goals: [GoalDaySnapshot] = []
     var motionState: MotionState
     var sensorError: String?
     var storageError: String?
@@ -33,8 +34,17 @@ import SwiftData
         reload()
     }
     func reload() {
-        do { snapshots = try repository.all(owner: owner, source: source, timezone: settings.timezone) }
+        do {
+            let service = GoalService(context: repository.context)
+            try service.preserveDays(settings: settings, now: now)
+            goals = try service.snapshots(owner: owner)
+            snapshots = try repository.all(owner: owner, source: source, timezone: settings.timezone)
+        }
         catch { storageError = "Could not read local history: \(error.localizedDescription)" }
+    }
+    func setGoal(_ target: Int) throws {
+        try GoalService(context: repository.context).change(to: target, settings: settings, now: Date())
+        reload()
     }
     func enableMotion() async {
         settings.motionEnabled = true

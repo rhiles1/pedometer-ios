@@ -26,7 +26,7 @@ struct StepTests {
         #expect(!older)
     }
     @Test @MainActor func durableScopeAndValidZero() throws {
-        let schema = Schema([StepDaySnapshot.self, PersonalSettings.self])
+        let schema = Schema([StepDaySnapshot.self, PersonalSettings.self, GoalDaySnapshot.self])
         let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(isStoredInMemoryOnly: true)])
         let repository = StepRepository(context: ModelContext(container))
         let interval = DayBoundaryService(timezone: "UTC").day(containing: Date())
