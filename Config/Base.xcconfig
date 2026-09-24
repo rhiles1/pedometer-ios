@@ -1,0 +1,5 @@
+// Example identifier for unsigned simulator builds only. Set your registered ID locally.
+APP_BUNDLE_IDENTIFIER = org.example.PedometerPOC
+SUPABASE_URL =
+SUPABASE_PUBLISHABLE_KEY =
+#include? "Local.xcconfig"

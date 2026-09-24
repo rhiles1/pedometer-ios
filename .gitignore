@@ -1,0 +1,12 @@
+.DS_Store
+.build/
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+Config/Local.xcconfig
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/

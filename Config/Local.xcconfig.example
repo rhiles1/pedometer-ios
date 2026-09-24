@@ -1,0 +1,7 @@
+// Copy to Local.xcconfig (ignored). Use YOUR registered identifiers and project.
+APP_BUNDLE_IDENTIFIER =
+DEVELOPMENT_TEAM =
+// xcconfig URLs escape // with an empty expansion: https:/$()/project.supabase.co
+SUPABASE_URL =
+SUPABASE_PUBLISHABLE_KEY =
+// Never put a service-role key or Apple private key in the app.

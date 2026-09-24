@@ -1,0 +1,706 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		03AD58209597D23C8DA1E631 /* SkeletonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6497C5DC80A4CCE0D2C9F79 /* SkeletonTests.swift */; };
+		7D413931AD4251E8B7ED4E50 /* PedometerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27EF4B891D13921E369C368E /* PedometerApp.swift */; };
+		8DE6354822802BF2423EF65A /* NavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C6CCC7D9A5435F797CFD43A /* NavigationTests.swift */; };
+		9943E8DD1E111618A10D57C4 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = C9FB54BE167874BA39DE7B42 /* Supabase */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		25175AC27E04737C531A9E25 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5363365850A795ABE226F0E3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 626300545030C9488D3CEB8A;
+			remoteInfo = PedometerPOC;
+		};
+		783586C873BD4EE4D9B16CFC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5363365850A795ABE226F0E3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 626300545030C9488D3CEB8A;
+			remoteInfo = PedometerPOC;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		07F03F32F647F277F9E4160D /* PedometerPOCTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PedometerPOCTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		27EF4B891D13921E369C368E /* PedometerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PedometerApp.swift; sourceTree = "<group>"; };
+		2C6CCC7D9A5435F797CFD43A /* NavigationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationTests.swift; sourceTree = "<group>"; };
+		419806AE7502BFB53E81EADD /* PedometerPOC.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PedometerPOC.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6FA06953177479B5D5275AA2 /* PedometerPOC.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PedometerPOC.entitlements; sourceTree = "<group>"; };
+		9A49DB15CAA0B9C75F9B3573 /* PedometerPOCUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PedometerPOCUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E6497C5DC80A4CCE0D2C9F79 /* SkeletonTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkeletonTests.swift; sourceTree = "<group>"; };
+		F421AF28074B0E8A0A4BF6D1 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0EB8E7BD1B7E94FAFF2A656E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9943E8DD1E111618A10D57C4 /* Supabase in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0680687B62637AA3D3F102F0 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				6FA06953177479B5D5275AA2 /* PedometerPOC.entitlements */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		0DA6C60D106452558E6CB283 /* PedometerPOCTests */ = {
+			isa = PBXGroup;
+			children = (
+				E6497C5DC80A4CCE0D2C9F79 /* SkeletonTests.swift */,
+			);
+			path = PedometerPOCTests;
+			sourceTree = "<group>";
+		};
+		50378EDC4368067E0FD3D4A8 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				27EF4B891D13921E369C368E /* PedometerApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		691EB6098C169C9916FF74AC /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				419806AE7502BFB53E81EADD /* PedometerPOC.app */,
+				07F03F32F647F277F9E4160D /* PedometerPOCTests.xctest */,
+				9A49DB15CAA0B9C75F9B3573 /* PedometerPOCUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		8B0C8AAE05918BA2739F869B /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				F421AF28074B0E8A0A4BF6D1 /* Base.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		C8D62550FABD3418C0A76A86 = {
+			isa = PBXGroup;
+			children = (
+				8B0C8AAE05918BA2739F869B /* Config */,
+				D2D86457EFA0C4D1D6A895BD /* PedometerPOC */,
+				0DA6C60D106452558E6CB283 /* PedometerPOCTests */,
+				D47B9B2ED781F93D75B2BC59 /* PedometerPOCUITests */,
+				691EB6098C169C9916FF74AC /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D2D86457EFA0C4D1D6A895BD /* PedometerPOC */ = {
+			isa = PBXGroup;
+			children = (
+				50378EDC4368067E0FD3D4A8 /* App */,
+				0680687B62637AA3D3F102F0 /* Resources */,
+			);
+			path = PedometerPOC;
+			sourceTree = "<group>";
+		};
+		D47B9B2ED781F93D75B2BC59 /* PedometerPOCUITests */ = {
+			isa = PBXGroup;
+			children = (
+				2C6CCC7D9A5435F797CFD43A /* NavigationTests.swift */,
+			);
+			path = PedometerPOCUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		626300545030C9488D3CEB8A /* PedometerPOC */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EADE83E900372155F4B5C783 /* Build configuration list for PBXNativeTarget "PedometerPOC" */;
+			buildPhases = (
+				D54B98C726F26DF863EE645B /* Sources */,
+				0EB8E7BD1B7E94FAFF2A656E /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PedometerPOC;
+			packageProductDependencies = (
+				C9FB54BE167874BA39DE7B42 /* Supabase */,
+			);
+			productName = PedometerPOC;
+			productReference = 419806AE7502BFB53E81EADD /* PedometerPOC.app */;
+			productType = "com.apple.product-type.application";
+		};
+		6B88BCD2D538B1729CEB4B7B /* PedometerPOCTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0C4BDC54052B2C57B4C803DB /* Build configuration list for PBXNativeTarget "PedometerPOCTests" */;
+			buildPhases = (
+				0C4E99CD1F54842D6BBB96C7 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				54984D15CF468E1C70B0190A /* PBXTargetDependency */,
+			);
+			name = PedometerPOCTests;
+			packageProductDependencies = (
+			);
+			productName = PedometerPOCTests;
+			productReference = 07F03F32F647F277F9E4160D /* PedometerPOCTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		6CC2CD5EA3D5B81DF337D819 /* PedometerPOCUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B18FA27AC7C964AC180878EE /* Build configuration list for PBXNativeTarget "PedometerPOCUITests" */;
+			buildPhases = (
+				2F174C03D967D664073E8B77 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CC06C22FA0E75FB69A437CD3 /* PBXTargetDependency */,
+			);
+			name = PedometerPOCUITests;
+			packageProductDependencies = (
+			);
+			productName = PedometerPOCUITests;
+			productReference = 9A49DB15CAA0B9C75F9B3573 /* PedometerPOCUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5363365850A795ABE226F0E3 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					626300545030C9488D3CEB8A = {
+						ProvisioningStyle = Automatic;
+					};
+					6B88BCD2D538B1729CEB4B7B = {
+						ProvisioningStyle = Automatic;
+					};
+					6CC2CD5EA3D5B81DF337D819 = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = 626300545030C9488D3CEB8A;
+					};
+				};
+			};
+			buildConfigurationList = D93EBAE6EEE9600842C50FDF /* Build configuration list for PBXProject "PedometerPOC" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = C8D62550FABD3418C0A76A86;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				E070810BC54EE1F31D1DC7B9 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 691EB6098C169C9916FF74AC /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				626300545030C9488D3CEB8A /* PedometerPOC */,
+				6B88BCD2D538B1729CEB4B7B /* PedometerPOCTests */,
+				6CC2CD5EA3D5B81DF337D819 /* PedometerPOCUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0C4E99CD1F54842D6BBB96C7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				03AD58209597D23C8DA1E631 /* SkeletonTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2F174C03D967D664073E8B77 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8DE6354822802BF2423EF65A /* NavigationTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D54B98C726F26DF863EE645B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7D413931AD4251E8B7ED4E50 /* PedometerApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		54984D15CF468E1C70B0190A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 626300545030C9488D3CEB8A /* PedometerPOC */;
+			targetProxy = 783586C873BD4EE4D9B16CFC /* PBXContainerItemProxy */;
+		};
+		CC06C22FA0E75FB69A437CD3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 626300545030C9488D3CEB8A /* PedometerPOC */;
+			targetProxy = 25175AC27E04737C531A9E25 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		032B3F683619D14BC89C88B5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER).tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PedometerPOC.app/PedometerPOC";
+			};
+			name = Debug;
+		};
+		1CB680ADA186B190F16A9572 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = F421AF28074B0E8A0A4BF6D1 /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		42A4DF661FAEDA31DBBDC3B9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER).uitests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = PedometerPOC;
+			};
+			name = Debug;
+		};
+		6BF68EE39D8B1494CCDD734D /* Demo */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER).tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PedometerPOC.app/PedometerPOC";
+			};
+			name = Demo;
+		};
+		7951FD28B4DD4BF2817D91A7 /* Demo */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = F421AF28074B0E8A0A4BF6D1 /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG DEMO";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Demo;
+		};
+		81702FA60C57CBBA290AE07F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = PedometerPOC/Resources/PedometerPOC.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = PedometerPOC;
+				INFOPLIST_KEY_NSMotionUsageDescription = "We use your iPhone's motion data to show your steps and, when you choose to join a group, share your daily totals with that group.";
+				INFOPLIST_KEY_SUPABASE_PUBLISHABLE_KEY = "$(SUPABASE_PUBLISHABLE_KEY)";
+				INFOPLIST_KEY_SUPABASE_URL = "$(SUPABASE_URL)";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B429A910880803384BCEF657 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER).uitests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = PedometerPOC;
+			};
+			name = Release;
+		};
+		B6B9468B37EA09D9AE98DC82 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = PedometerPOC/Resources/PedometerPOC.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = PedometerPOC;
+				INFOPLIST_KEY_NSMotionUsageDescription = "We use your iPhone's motion data to show your steps and, when you choose to join a group, share your daily totals with that group.";
+				INFOPLIST_KEY_SUPABASE_PUBLISHABLE_KEY = "$(SUPABASE_PUBLISHABLE_KEY)";
+				INFOPLIST_KEY_SUPABASE_URL = "$(SUPABASE_URL)";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		DD95839D51D7FB261726C8C3 /* Demo */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER).uitests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = PedometerPOC;
+			};
+			name = Demo;
+		};
+		E0565274BAC9D416739CE3E2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER).tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PedometerPOC.app/PedometerPOC";
+			};
+			name = Release;
+		};
+		F1B1BA55B3976B50C7C37E7C /* Demo */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = PedometerPOC/Resources/PedometerPOC.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = PedometerPOC;
+				INFOPLIST_KEY_NSMotionUsageDescription = "We use your iPhone's motion data to show your steps and, when you choose to join a group, share your daily totals with that group.";
+				INFOPLIST_KEY_SUPABASE_PUBLISHABLE_KEY = "$(SUPABASE_PUBLISHABLE_KEY)";
+				INFOPLIST_KEY_SUPABASE_URL = "$(SUPABASE_URL)";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Demo;
+		};
+		F3B2D6CF40BCA6B309EA0C76 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = F421AF28074B0E8A0A4BF6D1 /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0C4BDC54052B2C57B4C803DB /* Build configuration list for PBXNativeTarget "PedometerPOCTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				032B3F683619D14BC89C88B5 /* Debug */,
+				6BF68EE39D8B1494CCDD734D /* Demo */,
+				E0565274BAC9D416739CE3E2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B18FA27AC7C964AC180878EE /* Build configuration list for PBXNativeTarget "PedometerPOCUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				42A4DF661FAEDA31DBBDC3B9 /* Debug */,
+				DD95839D51D7FB261726C8C3 /* Demo */,
+				B429A910880803384BCEF657 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D93EBAE6EEE9600842C50FDF /* Build configuration list for PBXProject "PedometerPOC" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F3B2D6CF40BCA6B309EA0C76 /* Debug */,
+				7951FD28B4DD4BF2817D91A7 /* Demo */,
+				1CB680ADA186B190F16A9572 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EADE83E900372155F4B5C783 /* Build configuration list for PBXNativeTarget "PedometerPOC" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				81702FA60C57CBBA290AE07F /* Debug */,
+				F1B1BA55B3976B50C7C37E7C /* Demo */,
+				B6B9468B37EA09D9AE98DC82 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		E070810BC54EE1F31D1DC7B9 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift.git";
+			requirement = {
+				kind = exactVersion;
+				version = 2.55.2;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C9FB54BE167874BA39DE7B42 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E070810BC54EE1F31D1DC7B9 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 5363365850A795ABE226F0E3 /* Project object */;
+}
