@@ -92,6 +92,7 @@ struct GroupDetailView: View {
     var body: some View {
         List {
             Section { Text(group.timezone); Text("Eligible from \(group.eligible_from). Same-day steps can count.").font(.caption) }
+            LeaderboardView(model: model, group: group)
             Section("Members") {
                 ForEach(members) { member in
                     HStack {

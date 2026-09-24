@@ -24,7 +24,7 @@ import SwiftData
         self.synthetic = synthetic
     }
     static func key(owner: String, source: String, interval: DayInterval) -> String {
-        "\(owner)|\(source)|\(interval.timezone)|\(interval.label)"
+        "\(owner)|\(source)|\(interval.timezone)|\(interval.label)|\(interval.start.timeIntervalSince1970)|\(interval.end.timeIntervalSince1970)"
     }
     var interval: DayInterval { DayInterval(timezone: timezone, label: label, start: start, end: end) }
 }
@@ -53,6 +53,10 @@ import SwiftData
         try context.fetch(FetchDescriptor(predicate: #Predicate<StepDaySnapshot> {
             $0.owner == owner && $0.source == source && $0.timezone == timezone
         }, sortBy: [SortDescriptor(\StepDaySnapshot.start, order: .reverse)]))
+    }
+    func find(owner: String, source: String, interval: DayInterval) throws -> StepDaySnapshot? {
+        let key = StepDaySnapshot.key(owner: owner, source: source, interval: interval)
+        return try context.fetch(FetchDescriptor(predicate: #Predicate<StepDaySnapshot> { $0.key == key })).first
     }
     @discardableResult func accept(_ reading: Measurement, interval: DayInterval, scope: ReadingContext, current: ReadingContext, synthetic: Bool) throws -> StepDaySnapshot? {
         guard scope == current, reading.steps >= 0, reading.measuredThrough >= interval.start,

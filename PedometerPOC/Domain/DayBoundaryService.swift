@@ -54,10 +54,11 @@ struct SnapshotValue: Sendable {
               reading.measuredThrough >= measuredThrough,
               reading.queriedAt >= queriedAt else { return false }
         guard reading.steps != steps || reading.measuredThrough != measuredThrough || reading.queriedAt != queriedAt else { return false }
+        let changed = steps != reading.steps || measuredThrough != reading.measuredThrough
         steps = reading.steps
         measuredThrough = reading.measuredThrough
         queriedAt = reading.queriedAt
-        revision += 1
+        if changed { revision += 1 }
         return true
     }
 }

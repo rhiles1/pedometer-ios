@@ -14,7 +14,7 @@ struct PedometerApp: App {
             }.task {
                 guard model == nil, startupError == nil else { return }
                 do {
-                    let schema = Schema([StepDaySnapshot.self, PersonalSettings.self, GoalDaySnapshot.self])
+                    let schema = Schema([StepDaySnapshot.self, PersonalSettings.self, GoalDaySnapshot.self, PendingStepSync.self, RemoteCache.self])
                     #if DEMO
                     let configuration = ModelConfiguration("Demo", schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
                     let provider: any StepProvider = MockStepProvider()
@@ -43,6 +43,7 @@ struct RootView: View {
             NavigationStack { ProfileView(model: model) }
                 .tabItem { Label("Profile", systemImage: "person.crop.circle") }
         }
+        .id(model.owner)
         .tint(.teal)
         .safeAreaInset(edge: .top) {
             if model.isDemo { Text("DEMO • Synthetic steps • Cloud disabled").font(.caption.bold()).frame(maxWidth: .infinity).padding(8).background(.yellow) }
@@ -80,6 +81,10 @@ struct TodayView: View {
                     Text("Measured through \(day.measuredThrough.formatted(date: .omitted, time: .shortened))").font(.caption)
                 }
                 Text(model.motionState.message)
+                if model.social.userID != nil {
+                    Label(model.sync.status, systemImage: "icloud")
+                    if let synced = model.sync.lastSuccess { Text("Cloud accepted \(synced.formatted(date: .omitted, time: .shortened))").font(.caption) }
+                }
                 if let error = model.sensorError { Label(error, systemImage: "exclamationmark.triangle") }
                 if let error = model.storageError { Label(error, systemImage: "externaldrive.badge.exclamationmark") }
                 if !model.settings.motionEnabled {

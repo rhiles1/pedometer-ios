@@ -6,6 +6,7 @@ import SwiftData
     let repository: StepRepository
     let provider: any StepProvider
     let social: SocialModel
+    let sync = SyncCoordinator()
     var settings: PersonalSettings
     var snapshots: [StepDaySnapshot] = []
     var goals: [GoalDaySnapshot] = []
@@ -40,7 +41,7 @@ import SwiftData
             let service = GoalService(context: repository.context)
             try service.preserveDays(settings: settings, now: now)
             goals = try service.snapshots(owner: owner)
-            snapshots = try repository.all(owner: owner, source: source, timezone: settings.timezone)
+            snapshots = try repository.all(owner: owner, source: source, timezone: settings.timezone).filter { $0.start == boundaries.day(containing: $0.start).start }
         }
         catch { storageError = "Could not read local history: \(error.localizedDescription)" }
     }
@@ -49,11 +50,12 @@ import SwiftData
             do {
                 try await switchOwner(id.uuidString.lowercased())
                 try await social.loadProfile()
+                if let profile = social.profile { try Outbox(context: repository.context).cache(profile, owner: owner, kind: "profile") }
             } catch { social.error = error.localizedDescription }
         }
     }
     func switchOwner(_ newOwner: String, associateGuest: Bool = false) async throws {
-        suspend(); session = UUID()
+        suspend(); session = UUID(); sync.reset()
         let next = try repository.settings(owner: newOwner)
         if associateGuest && newOwner != "guest" {
             let guest = try repository.settings(owner: "guest")
@@ -73,6 +75,10 @@ import SwiftData
             try repository.context.save()
         }
         owner = newOwner; settings = next; sensorError = nil; snapshots = []; goals = []
+        social.groups = []
+        let cache = Outbox(context: repository.context)
+        if let (groups, _) = try cache.cached([WalkingGroup].self, owner: owner, kind: "groups") { social.groups = groups }
+        if let (profile, fetchedAt) = try cache.cached(Profile.self, owner: owner, kind: "profile") { social.profile = profile; social.profileFetchedAt = fetchedAt }
         reload(); await refresh()
     }
     func setGoal(_ target: Int) throws {
@@ -90,6 +96,7 @@ import SwiftData
         let oldDay = boundaries.day(containing: now)
         now = Date()
         if oldDay != boundaries.day(containing: now) { await refresh() }
+        await sync.perform(model: self)
     }
     func refresh() async {
         provider.stop(); generation = UUID()
@@ -98,7 +105,7 @@ import SwiftData
         reload()
         guard settings.motionEnabled, motionState == .authorized || motionState == .notDetermined else { return }
         isRefreshing = true
-        defer { if captured == scope { isRefreshing = false } }
+        defer { if captured == scope { isRefreshing = false; Task { await sync.perform(model: self) } } }
         let todayInterval = boundaries.day(containing: now)
         for interval in boundaries.retrievableDays(now: now) {
             do {
@@ -129,7 +136,9 @@ import SwiftData
         }
     }
     func accept(_ reading: Measurement, interval: DayInterval, captured: ReadingContext) throws {
-        try repository.accept(reading, interval: interval, scope: captured, current: scope, synthetic: isDemo)
+        if let snapshot = try repository.accept(reading, interval: interval, scope: captured, current: scope, synthetic: isDemo) {
+            try sync.enqueueKnown(snapshot, model: self)
+        }
         reload()
     }
 }

@@ -10,6 +10,7 @@ struct ProfileView: View {
     @State private var selection: PhotosPickerItem?
     @State private var showSignOut = false
     @State private var showGoal = false
+    @State private var showReplacement = false
     var social: SocialModel { model.social }
     var body: some View {
         Form {
@@ -52,6 +53,11 @@ struct ProfileView: View {
                     Text("Your name and chosen photo are visible only to you and current group peers. Your goal, email, and full history are not shared with peers.").font(.footnote)
                     Button("Refresh profile") { run { try await social.loadProfile() } }
                 }
+                Section("Primary iPhone") {
+                    Text(model.sync.status)
+                    Text("Only one phone uploads. Replacing it revokes the old phone immediately. This phone starts at the next midnight in each group timezone; transition data can be incomplete.").font(.footnote)
+                    Button("Use this iPhone as primary") { showReplacement = true }
+                }
                 Section("Account") {
                     Button("Sign out", role: .destructive) { showSignOut = true }
                     Text("Saved account history stays isolated on this phone after sign-out. Guest tracking resumes separately.").font(.footnote)
@@ -67,6 +73,9 @@ struct ProfileView: View {
             .sheet(isPresented: $showGoal) { GoalEditor(model: model) }
             .confirmationDialog("Sign out? Your private account history stays on this phone and is hidden from other accounts.", isPresented: $showSignOut, titleVisibility: .visible) {
                 Button("Sign out", role: .destructive) { run { try await social.signOut(); try await model.switchOwner("guest") } }
+            }
+            .confirmationDialog("Replace the primary iPhone? The old phone stops uploading immediately, and this phone begins next midnight in each group's timezone.", isPresented: $showReplacement, titleVisibility: .visible) {
+                Button("Replace primary iPhone", role: .destructive) { run { _ = try await model.sync.register(model: model, replace: true); await model.sync.perform(model: model, force: true) } }
             }
             .onAppear { name = social.profile?.display_name ?? ""; cloudConsent = social.profile != nil }
             .onChange(of: selection) { _, item in
