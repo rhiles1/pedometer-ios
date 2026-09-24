@@ -1,6 +1,14 @@
 # Executed in test_backend.py's local-only fixture context.
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
+
+def server_date(value):
+    # Python 3.9's fromisoformat rejects valid 1/2/4/5-digit fractions from Postgres.
+    pattern = '%Y-%m-%dT%H:%M:%S' + ('.%f' if '.' in value else '') + '%z'
+    return datetime.strptime(value, pattern)
+
+assert server_date('2026-09-24T22:47:47.77+00:00').microsecond == 770000
+assert server_date('2026-09-24T22:47:47+00:00').microsecond == 0
 code=rpc('create_or_rotate_invite',a,{'p_group_id':gid})
 bmember=rpc('join_group',b,{'p_code':code,'p_consent':'2026-09-24'})['membership_id']
 did,d=account('Tie'); eid,e=account('Unsynced')
@@ -21,9 +29,9 @@ def snapshot(member,steps,revision=1):
     now=datetime.now(timezone.utc); local=now.astimezone(ZoneInfo(g['timezone']))
     midnight=local.replace(hour=0,minute=0,second=0,microsecond=0)
     end=(midnight+timedelta(days=1)).astimezone(timezone.utc)
-    start=max(midnight.astimezone(timezone.utc),datetime.fromisoformat(g['created_at']))
-    return {'membership_id':member,'day':local.date().isoformat(),'interval_start':start.isoformat(),
-        'interval_end':end.isoformat(),'measured_through':now.isoformat(),'queried_at':now.isoformat(),
+    start=max(midnight.astimezone(timezone.utc),server_date(g['created_at']))
+    return {'membership_id':member,'day':local.date().isoformat(),'interval_start':start.isoformat(timespec='milliseconds'),
+        'interval_end':end.isoformat(timespec='milliseconds'),'measured_through':now.isoformat(timespec='milliseconds'),'queried_at':now.isoformat(timespec='milliseconds'),
         'steps':steps,'revision':revision,'coverage':'partial'}
 def upload(token,src,proof,payload,expected=(200,204)):
     return rpc('upsert_group_step_snapshots',token,{'p_source_id':src['source_id'],'p_device_token':proof,'p_batch':[payload]},expected=expected)

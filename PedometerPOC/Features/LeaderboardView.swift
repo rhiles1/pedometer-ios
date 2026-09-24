@@ -59,12 +59,12 @@ struct LeaderboardView: View {
         .onChange(of: model.sync.lastSuccess) { _, _ in Task { await load() } }
     }
     func load() async {
-        guard let client = model.social.client else { return }
+        guard model.social.client != nil else { return }
         let owner = model.owner, requestedPeriod = period
         loading = true
         defer { loading = false }
         do {
-            let value: [LeaderboardRow] = try await client.rpc("get_group_leaderboard", params: ["p_group_id": group.id.uuidString, "p_period": requestedPeriod]).execute().value
+            let value = try await model.social.groupRepository?.leaderboard(group: group.id, period: requestedPeriod) ?? []
             guard owner == model.owner, requestedPeriod == period else { return }
             rows = value; error = nil
         } catch { rows = []; self.error = "Rankings unavailable. \(error.localizedDescription)" }
@@ -81,8 +81,8 @@ struct PeerAvatar: View {
             .task(id: path) {
                 data = nil
                 let owner = model.owner
-                if let path, let client = model.social.client {
-                    let fetched = try? await client.storage.from("avatars").download(path: path)
+                if let path {
+                    let fetched = try? await model.social.downloadAvatar(path)
                     if owner == model.owner { data = fetched }
                 }
             }

@@ -11,6 +11,7 @@ struct ProfileView: View {
     @State private var showSignOut = false
     @State private var showGoal = false
     @State private var showReplacement = false
+    @State private var showDeletion = false
     var social: SocialModel { model.social }
     var body: some View {
         Form {
@@ -44,7 +45,7 @@ struct ProfileView: View {
                     }
                     TextField("Display name", text: $name).textContentType(.nickname)
                     Toggle("Store profile and private settings with Supabase", isOn: $cloudConsent)
-                    Button("Save profile") { run { try await social.saveProfile(name: name, settings: model.settings, consent: cloudConsent) } }
+                    Button("Save profile") { run { try await social.saveProfile(name: name, settings: model.settings, consent: cloudConsent); if let profile = social.profile { try Outbox(context: model.repository.context).cache(profile, owner: model.owner, kind: "profile") } } }
                         .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !cloudConsent)
                     if social.profile != nil {
                         PhotosPicker("Choose profile picture", selection: $selection, matching: .images)
@@ -60,6 +61,7 @@ struct ProfileView: View {
                 }
                 Section("Account") {
                     Button("Sign out", role: .destructive) { showSignOut = true }
+                    Button("Delete account", role: .destructive) { showDeletion = true }
                     Text("Saved account history stays isolated on this phone after sign-out. Guest tracking resumes separately.").font(.footnote)
                 }
             }
@@ -71,8 +73,9 @@ struct ProfileView: View {
             }
         }.navigationTitle("Profile")
             .sheet(isPresented: $showGoal) { GoalEditor(model: model) }
+            .sheet(isPresented: $showDeletion) { DeleteAccountView(model: model) }
             .confirmationDialog("Sign out? Your private account history stays on this phone and is hidden from other accounts.", isPresented: $showSignOut, titleVisibility: .visible) {
-                Button("Sign out", role: .destructive) { run { try await social.signOut(); try await model.switchOwner("guest") } }
+                Button("Sign out", role: .destructive) { run { try await model.signOut() } }
             }
             .confirmationDialog("Replace the primary iPhone? The old phone stops uploading immediately, and this phone begins next midnight in each group's timezone.", isPresented: $showReplacement, titleVisibility: .visible) {
                 Button("Replace primary iPhone", role: .destructive) { run { _ = try await model.sync.register(model: model, replace: true); await model.sync.perform(model: model, force: true) } }

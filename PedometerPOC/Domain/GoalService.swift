@@ -31,7 +31,7 @@ import SwiftData
         try context.save()
     }
     func change(to target: Int, settings: PersonalSettings, now: Date) throws {
-        guard (1...100000).contains(target) else { throw SensorFailure(message: "Choose a whole-number goal from 1 to 100,000.") }
+        guard (1...Int(Int32.max)).contains(target) else { throw SensorFailure(message: "Choose a whole-number goal greater than zero that fits this field.") }
         if settings.startedAt == nil { settings.startedAt = now }
         try preserveDays(settings: settings, now: now)
         let today = DayBoundaryService(timezone: settings.timezone).day(containing: now).label

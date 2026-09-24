@@ -21,7 +21,10 @@ struct AvatarParams: Encodable { let p_path: String? }
 @MainActor @Observable final class SocialModel {
     let client: SupabaseClient?
     var groups: [WalkingGroup] = []
-    var groupRepository: GroupRepository? { client.map { GroupRepository(client: $0) } }
+    var groupRepository: GroupRepository? {
+        guard let client, let userID else { return nil }
+        return GroupRepository(backend: ScopedBackend(sessionClient: client, owner: userID))
+    }
     var userID: UUID?
     var profile: Profile?
     var avatar: Data?
@@ -46,7 +49,12 @@ struct AvatarParams: Encodable { let p_path: String? }
         }
         #endif
     }
+    func authorizedClient() async throws -> SupabaseClient {
+        guard let client, let userID else { throw SensorFailure(message: "Sign in required.") }
+        return try await ScopedBackend(sessionClient: client, owner: userID).client()
+    }
     func prepareApple(_ request: ASAuthorizationAppleIDRequest) {
+        nonce = nil
         do {
             let nonce = try SecureStore.randomToken()
             self.nonce = nonce
@@ -71,26 +79,39 @@ struct AvatarParams: Encodable { let p_path: String? }
         userID = client.auth.currentUser?.id
         return userID
     }
+    func downloadAvatar(_ path: String) async throws -> Data {
+        let client = try await authorizedClient()
+        return try AvatarProcessor.prepare(await client.storage.from("avatars").download(path: path))
+    }
+    func loadSettings() async throws -> RemoteSettings? {
+        guard let userID else { return nil }
+        let client = try await authorizedClient()
+        let values: [RemoteSettings] = try await client.from("user_settings").select("home_timezone,daily_goal").eq("user_id", value: userID).execute().value
+        return values.first
+    }
     func loadProfile() async throws {
-        guard let client, let userID else { return }
+        guard client != nil, let userID else { return }
         let captured = userID
+        let client = try await authorizedClient()
         let fetched: [Profile] = try await client.from("profiles").select().eq("id", value: userID).execute().value
         guard self.userID == captured else { return }
         profile = fetched.first; profileFetchedAt = Date(); avatar = nil
         if let path = profile?.avatar_path {
-            let data = try await client.storage.from("avatars").download(path: path)
+            let data = try AvatarProcessor.prepare(await client.storage.from("avatars").download(path: path))
             guard self.userID == captured else { return }
             avatar = data
         }
     }
     func saveProfile(name: String, settings: PersonalSettings, consent: Bool) async throws {
-        guard let client, let captured = userID, consent else { throw SensorFailure(message: "Cloud sharing consent is required.") }
+        guard client != nil, let captured = userID, consent else { throw SensorFailure(message: "Cloud sharing consent is required.") }
+        let client = try await authorizedClient()
         let value: Profile = try await client.rpc("setup_profile", params: SetupProfile(p_name: name, p_timezone: settings.timezone, p_goal: settings.goal, p_consent: "2026-09-24")).execute().value
         guard userID == captured else { return }
         profile = value; profileFetchedAt = Date()
     }
     func uploadAvatar(_ raw: Data) async throws {
-        guard let client, let captured = userID else { return }
+        guard client != nil, let captured = userID else { return }
+        let client = try await authorizedClient()
         let data = try AvatarProcessor.prepare(raw)
         let path = "\(captured.uuidString.lowercased())/\(UUID().uuidString.lowercased()).jpg"
         let old = profile?.avatar_path
@@ -103,7 +124,8 @@ struct AvatarParams: Encodable { let p_path: String? }
         if let old { try await client.storage.from("avatars").remove(paths: [old]) }
     }
     func removeAvatar() async throws {
-        guard let client, let captured = userID else { return }
+        guard client != nil, let captured = userID else { return }
+        let client = try await authorizedClient()
         let old = profile?.avatar_path
         try await client.rpc("set_avatar", params: AvatarParams(p_path: nil)).execute()
         guard userID == captured else { return }
@@ -117,8 +139,10 @@ struct AvatarParams: Encodable { let p_path: String? }
     }
     func signOut() async throws {
         guard let client else { return }
-        try await client.auth.signOut(scope: .local)
-        groups = []; userID = nil; profile = nil; avatar = nil; profileFetchedAt = nil
+        defer { groups = []; userID = nil; profile = nil; avatar = nil; profileFetchedAt = nil }
+        // SDK removes the local secure session before its optional network logout.
+        do { try await client.auth.signOut(scope: .local) }
+        catch { self.error = "Signed out on this phone. Server logout could not be reached." }
     }
 }
 

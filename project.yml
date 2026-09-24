@@ -44,6 +44,10 @@ targets:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         CODE_SIGN_ENTITLEMENTS: PedometerPOC/Resources/PedometerPOC.entitlements
+      configs:
+        Demo:
+          PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_IDENTIFIER).demo
+          INFOPLIST_KEY_CFBundleDisplayName: Pedometer DEMO
   PedometerPOCTests:
     type: bundle.unit-test
     platform: iOS

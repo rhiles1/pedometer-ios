@@ -14,7 +14,7 @@ struct HistoryView: View {
                         .foregroundStyle(.teal)
                         .accessibilityLabel("\(interval.label), \(reading.steps) steps")
                 }
-            }.chartXAxis(.hidden).frame(height: 150).accessibilityLabel("Daily steps. Missing days have no bar. See the list for coverage.")
+            }.chartXScale(domain: days.reversed().map(\.label)).chartXAxis(.hidden).frame(height: 150).accessibilityLabel("Daily steps. Missing days have no bar. See the list for coverage.")
             Section {
                 ForEach(days, id: \.label) { interval in
                     let reading = model.snapshots.first { $0.label == interval.label }
@@ -49,15 +49,19 @@ struct GoalEditor: View {
     @State private var target = "8000"
     @State private var timezone = TimeZone.current.identifier
     @State private var error: String?
+    var presets: some View {
+        ForEach([5000, 8000, 10000], id: \.self) { value in
+            Button(value.formatted()) { target = String(value) }.buttonStyle(.bordered)
+        }
+    }
     var body: some View {
         NavigationStack {
             Form {
                 Section("Your daily goal") {
                     TextField("Steps", text: $target).keyboardType(.numberPad).accessibilityIdentifier("goalInput")
-                    HStack {
-                        ForEach([5000, 8000, 10000], id: \.self) { value in
-                            Button(value.formatted()) { target = String(value) }.buttonStyle(.bordered)
-                        }
+                    ViewThatFits(in: .horizontal) {
+                        HStack { presets }.fixedSize(horizontal: true, vertical: false)
+                        VStack(alignment: .leading) { presets }
                     }
                     Text("8,000 is a starting suggestion, not medical advice.").font(.footnote)
                 }
@@ -70,12 +74,16 @@ struct GoalEditor: View {
                     Text("Your home timezone stays fixed for this POC, including when you travel. Goal changes affect today and future days.").font(.footnote)
                 }
                 if let error { Text(error).foregroundStyle(.red) }
-                Button("Save goal") {
-                    guard let value = Int(target), (1...100000).contains(value) else { error = "Enter a whole number from 1 to 100,000."; return }
-                    if model.settings.startedAt == nil { model.settings.timezone = timezone }
-                    do { try model.setGoal(value); dismiss() } catch { self.error = error.localizedDescription }
-                }.accessibilityIdentifier("saveGoal")
-            }.navigationTitle("Personal goal").toolbar { Button("Cancel") { dismiss() } }
+            }.navigationTitle("Personal goal").toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        guard let value = Int(target), (1...Int(Int32.max)).contains(value) else { error = "Enter a positive whole number."; return }
+                        if model.settings.startedAt == nil { model.settings.timezone = timezone }
+                        do { try model.setGoal(value); dismiss() } catch { self.error = error.localizedDescription }
+                    }.accessibilityIdentifier("saveGoal")
+                }
+            }
             .onAppear { target = String(model.settings.goal); timezone = model.settings.timezone }
         }
     }

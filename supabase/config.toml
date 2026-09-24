@@ -382,3 +382,10 @@ s3_region = "env(S3_REGION)"
 s3_access_key = "env(S3_ACCESS_KEY)"
 # Configures AWS_SECRET_ACCESS_KEY for S3 bucket
 s3_secret_key = "env(S3_SECRET_KEY)"
+
+[functions.delete-account]
+# Verify asymmetric and legacy JWTs explicitly with Auth.getUser in the handler.
+verify_jwt = false
+
+[functions.maintenance]
+verify_jwt = false

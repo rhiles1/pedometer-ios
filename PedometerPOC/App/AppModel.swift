@@ -1,6 +1,9 @@
 import Foundation
 import Observation
 import SwiftData
+import Network
+import UIKit
+import Supabase
 
 @MainActor @Observable final class AppModel {
     let repository: StepRepository
@@ -14,6 +17,11 @@ import SwiftData
     var sensorError: String?
     var storageError: String?
     var isRefreshing = false
+    var online = true
+    @ObservationIgnored private let network = NWPathMonitor()
+    @ObservationIgnored private var networkStarted = false
+    @ObservationIgnored private var backgroundTask: Task<Void, Never>?
+    @ObservationIgnored private var backgroundID: UIBackgroundTaskIdentifier = .invalid
     var now = Date()
     var owner = "guest"
     var source: String
@@ -56,12 +64,25 @@ import SwiftData
     }
     func switchOwner(_ newOwner: String, associateGuest: Bool = false) async throws {
         suspend(); session = UUID(); sync.reset()
+        let transitionSession = session
         let next = try repository.settings(owner: newOwner)
+        var remote: RemoteSettings?
+        var remoteChecked = newOwner == "guest"
+        if newOwner != "guest" {
+            do { remote = try await social.loadSettings(); remoteChecked = true }
+            catch { social.error = "Using saved private settings; cloud settings could not be refreshed." }
+        }
+        guard session == transitionSession else { return }
+        if next.startedAt == nil, let remote, TimeZone(identifier: remote.home_timezone) != nil {
+            next.timezone = remote.home_timezone; next.goal = remote.daily_goal; next.startedAt = Date()
+        }
         if associateGuest && newOwner != "guest" {
             let guest = try repository.settings(owner: "guest")
             let old = try repository.all(owner: "guest", source: source, timezone: guest.timezone)
             let existing = try repository.all(owner: newOwner, source: source, timezone: next.timezone)
-            guard existing.isEmpty else { throw SensorFailure(message: "This account already has phone history. Guest history was kept separate.") }
+            if !existing.isEmpty || (remote != nil && next.timezone != guest.timezone) || !remoteChecked {
+                social.error = "Guest history was kept separate because this account already has history or a different home timezone."
+            } else {
             next.timezone = guest.timezone; next.goal = guest.goal; next.startedAt = guest.startedAt; next.motionEnabled = guest.motionEnabled
             for day in old {
                 day.owner = newOwner
@@ -73,13 +94,85 @@ import SwiftData
             }
             guest.startedAt = nil; guest.motionEnabled = false
             try repository.context.save()
+            }
         }
+        try repository.context.save()
         owner = newOwner; settings = next; sensorError = nil; snapshots = []; goals = []
-        social.groups = []
+        social.groups = []; social.profile = nil; social.avatar = nil
         let cache = Outbox(context: repository.context)
         if let (groups, _) = try cache.cached([WalkingGroup].self, owner: owner, kind: "groups") { social.groups = groups }
         if let (profile, fetchedAt) = try cache.cached(Profile.self, owner: owner, kind: "profile") { social.profile = profile; social.profileFetchedAt = fetchedAt }
         reload(); await refresh()
+    }
+    func signOut() async throws {
+        suspend(); session = UUID(); sync.reset()
+        try await social.signOut()
+        try await switchOwner("guest")
+    }
+    func watchAuth() async {
+        guard let client = social.client else { return }
+        for await (event, _) in client.auth.authStateChanges {
+            guard !Task.isCancelled else { return }
+            if event == .signedOut && owner != "guest" {
+                social.userID = nil; social.profile = nil; social.avatar = nil; social.groups = []
+                do { try await switchOwner("guest") } catch { storageError = error.localizedDescription }
+            }
+        }
+    }
+    func startNetworkMonitoring() {
+        guard !networkStarted else { return }; networkStarted = true
+        network.pathUpdateHandler = { [weak self] path in
+            let reachable = path.status == .satisfied
+            Task { @MainActor in
+                guard let self else { return }
+                let restored = !self.online && reachable
+                self.online = reachable
+                if restored { await self.refresh(); await self.sync.perform(model: self, force: true) }
+            }
+        }
+        network.start(queue: DispatchQueue(label: "Pedometer.connectivity"))
+    }
+    func enterBackground() {
+        suspend()
+        backgroundID = UIApplication.shared.beginBackgroundTask(withName: "Flush saved step snapshots") { [weak self] in
+            Task { @MainActor in self?.endBackground() }
+        }
+        backgroundTask = Task { [weak self] in
+            guard let self else { return }
+            await self.sync.perform(model: self, force: true, collectSensors: false)
+            self.endBackground()
+        }
+    }
+    func endBackground() {
+        backgroundTask?.cancel(); backgroundTask = nil
+        if backgroundID != .invalid { UIApplication.shared.endBackgroundTask(backgroundID); backgroundID = .invalid }
+    }
+    func exportHistory() throws -> URL {
+        let values = try repository.all(owner: owner, source: source, timezone: settings.timezone)
+        let rows = values.map { "\($0.label),\($0.timezone),\($0.steps),\($0.coverage),\($0.measuredThrough.ISO8601Format())" }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Pedometer-history-\(UUID().uuidString).csv")
+        try ("date,timezone,steps,coverage,measured_through\n" + rows.joined(separator: "\n")).write(to: url, atomically: true, encoding: .utf8)
+        return url
+    }
+    func deleteAccount(authorizationCode: String, eraseLocal: Bool) async throws {
+        let deletedOwner = owner, capturedSession = session
+        suspend()
+        let client = try await social.authorizedClient()
+        struct Request: Encodable { let confirm = "DELETE"; let authorization_code: String }
+        struct Response: Decodable { let deleted: Bool }
+        let response: Response = try await client.functions.invoke("delete-account", options: .init(body: Request(authorization_code: authorizationCode)))
+        guard response.deleted, owner == deletedOwner, session == capturedSession else { throw SensorFailure(message: "Deletion result could not be confirmed for this session.") }
+        if eraseLocal {
+            let context = repository.context
+            try context.delete(model: StepDaySnapshot.self, where: #Predicate { $0.owner == deletedOwner })
+            try context.delete(model: GoalDaySnapshot.self, where: #Predicate { $0.owner == deletedOwner })
+            try context.delete(model: PersonalSettings.self, where: #Predicate { $0.owner == deletedOwner })
+        }
+        try repository.context.delete(model: PendingStepSync.self, where: #Predicate { $0.owner == deletedOwner })
+        try repository.context.delete(model: RemoteCache.self, where: #Predicate { $0.owner == deletedOwner })
+        try repository.context.save()
+        try await social.signOut()
+        try await switchOwner("guest")
     }
     func setGoal(_ target: Int) throws {
         try GoalService(context: repository.context).change(to: target, settings: settings, now: Date())

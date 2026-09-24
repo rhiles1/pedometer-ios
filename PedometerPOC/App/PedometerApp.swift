@@ -1,5 +1,7 @@
 import SwiftUI
 import SwiftData
+import AuthenticationServices
+import Charts
 
 @main
 struct PedometerApp: App {
@@ -19,11 +21,25 @@ struct PedometerApp: App {
                     let configuration = ModelConfiguration("Demo", schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
                     let provider: any StepProvider = MockStepProvider()
                     #else
-                    let configuration = ModelConfiguration("PhoneHistory", schema: schema, cloudKitDatabase: .none)
+                    #if DEBUG
+                    let inMemory = ProcessInfo.processInfo.arguments.contains("-ui-testing")
+                    #else
+                    let inMemory = false
+                    #endif
+                    let directory = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true).appendingPathComponent("PhoneHistory", isDirectory: true)
+                    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
+                    var excluded = directory; var values = URLResourceValues(); values.isExcludedFromBackup = true; try excluded.setResourceValues(values)
+                    let configuration = inMemory
+                        ? ModelConfiguration("UITests", schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+                        : ModelConfiguration("PhoneHistory", schema: schema, url: directory.appendingPathComponent("history.store"), cloudKitDatabase: .none)
                     let provider: any StepProvider = CoreMotionStepProvider()
                     #endif
                     let container = try ModelContainer(for: schema, configurations: [configuration])
                     model = try AppModel(container: container, provider: provider)
+                    #if DEMO
+                    try model?.setGoal(8000)
+                    model?.settings.motionEnabled = true
+                    #endif
                 } catch { startupError = error.localizedDescription }
             }
         }
@@ -46,9 +62,10 @@ struct RootView: View {
         .id(model.owner)
         .tint(.teal)
         .safeAreaInset(edge: .top) {
-            if model.isDemo { Text("DEMO • Synthetic steps • Cloud disabled").font(.caption.bold()).frame(maxWidth: .infinity).padding(8).background(.yellow) }
+            if model.isDemo { Text("DEMO • Synthetic steps • Cloud disabled").font(.caption.bold()).frame(maxWidth: .infinity).padding(8).foregroundStyle(.black).background(.yellow) }
         }
-        .task { await model.restoreAccount(); await model.refresh() }
+        .task { model.startNetworkMonitoring(); await model.restoreAccount(); await model.refresh() }
+        .task { await model.watchAuth() }
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(15))
@@ -56,8 +73,10 @@ struct RootView: View {
             }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await model.refresh() } } else { model.suspend() }
+            if phase == .active { model.endBackground(); Task { await model.refresh() } }
+            else if phase == .background { model.enterBackground() } else { model.suspend() }
         }
+        .onReceive(NotificationCenter.default.publisher(for: ASAuthorizationAppleIDProvider.credentialRevokedNotification)) { _ in Task { try? await model.signOut() } }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in Task { await model.refresh() } }
     }
 }
@@ -65,22 +84,35 @@ struct RootView: View {
 struct TodayView: View {
     @Bindable var model: AppModel
     @State private var showGoal = false
+    @ScaledMetric(relativeTo: .largeTitle) private var stepSize = 76
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 Label("iPhone only", systemImage: "iphone").font(.subheadline).foregroundStyle(.secondary)
                 Text(model.today.map { $0.steps.formatted() } ?? "—")
-                    .font(.system(size: 76, weight: .bold, design: .rounded)).minimumScaleFactor(0.5)
+                    .font(.system(size: stepSize, weight: .bold, design: .rounded)).minimumScaleFactor(0.5)
                     .accessibilityLabel(model.today.map { "\($0.steps) steps today" } ?? "Steps unavailable")
                 Text("steps today").font(.title3)
                 Button(model.settings.startedAt == nil ? "Choose goal & home timezone" : "Edit personal goal") { showGoal = true }
                 if let day = model.today {
                     ProgressView(value: min(Double(day.steps) / Double(model.settings.goal), 1))
-                    Text("\(Int(Double(day.steps) / Double(model.settings.goal) * 100))% of your goal").font(.headline)
+                    Text("\(Int((Double(day.steps) / Double(model.settings.goal) * 100).rounded()))% of your goal").font(.headline)
                     Text("\(max(0, model.settings.goal - day.steps).formatted()) to your \(model.settings.goal.formatted()) goal")
                     Text("Measured through \(day.measuredThrough.formatted(date: .omitted, time: .shortened))").font(.caption)
                 }
+                if !model.snapshots.isEmpty {
+                    VStack(alignment: .leading) {
+                        Text("Recent days").font(.headline)
+                        Chart(model.boundaries.days(ending: model.now, count: 7).reversed(), id: \.label) { day in
+                            if let item = model.snapshots.first(where: { $0.interval == day }) {
+                                BarMark(x: .value("Date", item.label), y: .value("Steps", item.steps))
+                                    .accessibilityLabel("\(item.label), \(item.steps) steps")
+                            }
+                        }.chartXScale(domain: model.boundaries.days(ending: model.now, count: 7).reversed().map(\.label)).frame(height: 110).chartXAxis(.hidden)
+                    }
+                }
                 Text(model.motionState.message)
+                if !model.online { Label("Offline · local tracking continues", systemImage: "wifi.slash") }
                 if model.social.userID != nil {
                     Label(model.sync.status, systemImage: "icloud")
                     if let synced = model.sync.lastSuccess { Text("Cloud accepted \(synced.formatted(date: .omitted, time: .shortened))").font(.caption) }

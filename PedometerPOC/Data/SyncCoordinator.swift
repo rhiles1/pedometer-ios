@@ -119,17 +119,18 @@ struct SnapshotBatch: Encodable { let p_source_id: UUID; let p_device_token: Str
         let token = try SecureStore.randomToken(); try store.store(key: key, value: Data(token.utf8)); return token
     }
     func register(model: AppModel, replace: Bool = false) async throws -> PrimarySource {
-        guard let client = model.social.client, let installation = UUID(uuidString: model.source), !model.isDemo, model.owner != "guest" else { throw SensorFailure(message: "Sign in to register this phone.") }
+        guard model.social.client != nil, let installation = UUID(uuidString: model.source), !model.isDemo, model.owner != "guest" else { throw SensorFailure(message: "Sign in to register this phone.") }
         let captured = model.scope
+        let client = try await model.social.authorizedClient()
         let result: PrimarySource = try await client.rpc("register_primary_source", params: SourceRegistration(p_installation_id: installation, p_device_token: proof(owner: model.owner, installation: model.source), p_replace: replace)).execute().value
         guard captured == model.scope else { throw CancellationError() }
         source = result
         try Outbox(context: model.repository.context).cache(result, owner: model.owner, kind: "primary")
         return result
     }
-    func perform(model: AppModel, force: Bool = false) async {
+    func perform(model: AppModel, force: Bool = false, collectSensors: Bool = true) async {
         guard !isRunning, !model.isDemo, model.owner != "guest", model.social.userID?.uuidString.lowercased() == model.owner,
-              let client = model.social.client, model.social.profile != nil else { return }
+              model.social.client != nil, model.social.profile != nil else { return }
         let owner = model.owner
         if activeOwner != owner { reset(); activeOwner = owner }
         let now = Date()
@@ -141,14 +142,15 @@ struct SnapshotBatch: Encodable { let p_source_id: UUID; let p_device_token: Str
         do {
             // Offline collection uses previously authorized, owner-scoped metadata. Server rechecks every upload.
             if source == nil { source = try outbox.cached(PrimarySource.self, owner: owner, kind: "primary")?.0 }
-            if let source { try await collect(model: model, groups: model.social.groups, primary: source, captured: captured, now: now) }
+            if collectSensors, let source { try await collect(model: model, groups: model.social.groups, primary: source, captured: captured, now: now) }
             guard captured == model.scope else { return }
             let primary = try await register(model: model)
             guard captured == model.scope else { return }
             guard primary.can_upload, let sourceID = primary.source_id else {
                 status = "View only: another iPhone is primary. Replace it explicitly in Profile."; return
             }
-            let groups = try await GroupRepository(client: client).groups()
+            let client = try await model.social.authorizedClient()
+            let groups: [WalkingGroup] = try await client.rpc("get_my_groups").execute().value
             guard captured == model.scope else { return }
             model.social.groups = groups
             try outbox.cache(groups, owner: owner, kind: "groups")
@@ -158,11 +160,11 @@ struct SnapshotBatch: Encodable { let p_source_id: UUID; let p_device_token: Str
                 item.rejection = "Membership ended or source replaced. This snapshot will not be uploaded."
             }
             try model.repository.context.save()
-            try await collect(model: model, groups: groups, primary: primary, captured: captured, now: now)
+            if collectSensors { try await collect(model: model, groups: groups, primary: primary, captured: captured, now: now) }
             guard captured == model.scope else { return }
             // Send entries independently: one revoked membership must not block unrelated groups.
             for item in try outbox.entries(owner: owner) where item.rejection == nil && item.nextAttempt <= now {
-                guard captured == model.scope, item.sourceID == sourceID else { return }
+                guard !Task.isCancelled, captured == model.scope, item.sourceID == sourceID else { return }
                 let payload = try JSONDecoder().decode(SnapshotPayload.self, from: item.payload)
                 do {
                     let acknowledgments: [SnapshotAck] = try await client.rpc("upsert_group_step_snapshots", params: SnapshotBatch(p_source_id: sourceID, p_device_token: proof(owner: owner, installation: model.source), p_batch: [payload])).execute().value
