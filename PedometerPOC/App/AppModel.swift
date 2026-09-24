@@ -1,0 +1,92 @@
+import Foundation
+import Observation
+import SwiftData
+
+@MainActor @Observable final class AppModel {
+    let repository: StepRepository
+    let provider: any StepProvider
+    var settings: PersonalSettings
+    var snapshots: [StepDaySnapshot] = []
+    var motionState: MotionState
+    var sensorError: String?
+    var storageError: String?
+    var isRefreshing = false
+    var now = Date()
+    var owner = "guest"
+    var source: String
+    var session = UUID()
+    var generation = UUID()
+    var boundaries: DayBoundaryService { DayBoundaryService(timezone: settings.timezone) }
+    var scope: ReadingContext { ReadingContext(owner: owner, source: source, session: session, generation: generation) }
+    var today: StepDaySnapshot? { snapshots.first { $0.label == boundaries.day(containing: now).label } }
+    var isDemo: Bool { provider.isMock }
+
+    init(container: ModelContainer, provider: any StepProvider) throws {
+        repository = StepRepository(context: ModelContext(container))
+        self.provider = provider
+        motionState = provider.state
+        let defaults = UserDefaults.standard
+        let installation = defaults.string(forKey: "installation") ?? UUID().uuidString
+        defaults.set(installation, forKey: "installation")
+        source = installation
+        settings = try repository.settings(owner: "guest")
+        reload()
+    }
+    func reload() {
+        do { snapshots = try repository.all(owner: owner, source: source, timezone: settings.timezone) }
+        catch { storageError = "Could not read local history: \(error.localizedDescription)" }
+    }
+    func enableMotion() async {
+        settings.motionEnabled = true
+        if settings.startedAt == nil { settings.startedAt = Date() }
+        do { try repository.context.save() } catch { storageError = error.localizedDescription; return }
+        await refresh()
+    }
+    func suspend() { provider.stop(); generation = UUID(); isRefreshing = false }
+    func tick() async {
+        let oldDay = boundaries.day(containing: now)
+        now = Date()
+        if oldDay != boundaries.day(containing: now) { await refresh() }
+    }
+    func refresh() async {
+        provider.stop(); generation = UUID()
+        let captured = scope
+        now = Date(); motionState = provider.state
+        reload()
+        guard settings.motionEnabled, motionState == .authorized || motionState == .notDetermined else { return }
+        isRefreshing = true
+        defer { if captured == scope { isRefreshing = false } }
+        let todayInterval = boundaries.day(containing: now)
+        for interval in boundaries.retrievableDays(now: now) {
+            do {
+                let reading = try await provider.query(interval, through: now)
+                guard captured == scope else { return }
+                try accept(reading, interval: interval, captured: captured)
+                if interval == todayInterval { sensorError = nil }
+            } catch {
+                guard captured == scope else { return }
+                sensorError = "Saved values may be stale. \(error.localizedDescription)"
+            }
+            motionState = provider.state
+            if motionState == .denied || motionState == .restricted { break }
+        }
+        guard captured == scope, motionState == .authorized else { return }
+        provider.start(todayInterval) { [weak self] result in
+            guard let self, captured == self.scope else { return }
+            // Never allow a cumulative old-day live stream to become today's total.
+            guard self.boundaries.day(containing: Date()) == todayInterval else {
+                Task { await self.refresh() }; return
+            }
+            switch result {
+            case .success(let reading):
+                do { try self.accept(reading, interval: todayInterval, captured: captured); self.sensorError = nil }
+                catch { self.storageError = error.localizedDescription }
+            case .failure(let error): self.sensorError = "Saved values may be stale. \(error.localizedDescription)"
+            }
+        }
+    }
+    func accept(_ reading: Measurement, interval: DayInterval, captured: ReadingContext) throws {
+        try repository.accept(reading, interval: interval, scope: captured, current: scope, synthetic: isDemo)
+        reload()
+    }
+}

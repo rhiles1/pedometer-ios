@@ -1,26 +1,93 @@
 import SwiftUI
+import SwiftData
 
 @main
 struct PedometerApp: App {
+    @State private var model: AppModel?
+    @State private var startupError: String?
     var body: some Scene {
-        WindowGroup { RootView() }
+        WindowGroup {
+            Group {
+                if let model { RootView(model: model) }
+                else if let startupError { ContentUnavailableView("Local storage unavailable", systemImage: "externaldrive.badge.exclamationmark", description: Text(startupError)) }
+                else { ProgressView("Opening your history…") }
+            }.task {
+                guard model == nil, startupError == nil else { return }
+                do {
+                    let schema = Schema([StepDaySnapshot.self, PersonalSettings.self])
+                    #if DEMO
+                    let configuration = ModelConfiguration("Demo", schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+                    let provider: any StepProvider = MockStepProvider()
+                    #else
+                    let configuration = ModelConfiguration("PhoneHistory", schema: schema, cloudKitDatabase: .none)
+                    let provider: any StepProvider = CoreMotionStepProvider()
+                    #endif
+                    let container = try ModelContainer(for: schema, configurations: [configuration])
+                    model = try AppModel(container: container, provider: provider)
+                } catch { startupError = error.localizedDescription }
+            }
+        }
     }
 }
 
 struct RootView: View {
+    @Bindable var model: AppModel
+    @Environment(\.scenePhase) private var scenePhase
     var body: some View {
         TabView {
-            NavigationStack { Text("iPhone only").navigationTitle("Today") }
-                .tabItem { Label("Today", systemImage: "figure.walk") }
-            NavigationStack { Text("Your saved days").navigationTitle("History") }
+            NavigationStack { TodayView(model: model) }.tabItem { Label("Today", systemImage: "figure.walk") }
+            NavigationStack { List(model.snapshots, id: \.key) { day in LabeledContent(day.label, value: "\(day.steps) steps") }.navigationTitle("History") }
                 .tabItem { Label("History", systemImage: "chart.bar") }
-            NavigationStack { Text("Private walking groups").navigationTitle("Groups") }
+            NavigationStack { ContentUnavailableView("Private walking groups", systemImage: "person.3", description: Text("Account setup will appear here.")).navigationTitle("Groups") }
                 .tabItem { Label("Groups", systemImage: "person.3") }
-            NavigationStack { Text("Your profile").navigationTitle("Profile") }
+            NavigationStack { Form { LabeledContent("Day timezone", value: model.settings.timezone); Text("Your history stays on this iPhone.") }.navigationTitle("Profile") }
                 .tabItem { Label("Profile", systemImage: "person.crop.circle") }
         }
-        #if DEMO
-        .safeAreaInset(edge: .top) { Text("DEMO • Synthetic steps • Cloud disabled").font(.caption).padding(8) }
-        #endif
+        .tint(.teal)
+        .safeAreaInset(edge: .top) {
+            if model.isDemo { Text("DEMO • Synthetic steps • Cloud disabled").font(.caption.bold()).frame(maxWidth: .infinity).padding(8).background(.yellow) }
+        }
+        .task { await model.refresh() }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(15))
+                if scenePhase == .active { await model.tick() }
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await model.refresh() } } else { model.suspend() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in Task { await model.refresh() } }
+    }
+}
+
+struct TodayView: View {
+    @Bindable var model: AppModel
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                Label("iPhone only", systemImage: "iphone").font(.subheadline).foregroundStyle(.secondary)
+                Text(model.today.map { $0.steps.formatted() } ?? "—")
+                    .font(.system(size: 76, weight: .bold, design: .rounded)).minimumScaleFactor(0.5)
+                    .accessibilityLabel(model.today.map { "\($0.steps) steps today" } ?? "Steps unavailable")
+                Text("steps today").font(.title3)
+                if let day = model.today {
+                    ProgressView(value: min(Double(day.steps) / Double(model.settings.goal), 1))
+                    Text("\(max(0, model.settings.goal - day.steps).formatted()) to your \(model.settings.goal.formatted()) goal")
+                    Text("Measured through \(day.measuredThrough.formatted(date: .omitted, time: .shortened))").font(.caption)
+                }
+                Text(model.motionState.message)
+                if let error = model.sensorError { Label(error, systemImage: "exclamationmark.triangle") }
+                if let error = model.storageError { Label(error, systemImage: "externaldrive.badge.exclamationmark") }
+                if !model.settings.motionEnabled {
+                    Button("Enable Motion & Fitness") { Task { await model.enableMotion() } }.buttonStyle(.borderedProminent)
+                } else if model.motionState == .denied {
+                    Link("Open Settings", destination: URL(string: UIApplication.openSettingsURLString)!)
+                } else {
+                    Button("Refresh steps") { Task { await model.refresh() } }.disabled(model.isRefreshing)
+                }
+                Text("Open the app regularly to save recent history. Your iPhone keeps only about seven days available for retrieval.").font(.footnote).foregroundStyle(.secondary)
+            }.padding(24)
+        }.navigationTitle("Today")
     }
 }
