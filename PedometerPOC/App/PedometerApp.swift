@@ -40,14 +40,14 @@ struct RootView: View {
                 .tabItem { Label("History", systemImage: "chart.bar") }
             NavigationStack { ContentUnavailableView("Private walking groups", systemImage: "person.3", description: Text("Account setup will appear here.")).navigationTitle("Groups") }
                 .tabItem { Label("Groups", systemImage: "person.3") }
-            NavigationStack { Form { LabeledContent("Day timezone", value: model.settings.timezone); Text("Your history stays on this iPhone.") }.navigationTitle("Profile") }
+            NavigationStack { ProfileView(model: model) }
                 .tabItem { Label("Profile", systemImage: "person.crop.circle") }
         }
         .tint(.teal)
         .safeAreaInset(edge: .top) {
             if model.isDemo { Text("DEMO • Synthetic steps • Cloud disabled").font(.caption.bold()).frame(maxWidth: .infinity).padding(8).background(.yellow) }
         }
-        .task { await model.refresh() }
+        .task { await model.restoreAccount(); await model.refresh() }
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(15))

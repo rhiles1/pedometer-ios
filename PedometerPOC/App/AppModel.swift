@@ -5,6 +5,7 @@ import SwiftData
 @MainActor @Observable final class AppModel {
     let repository: StepRepository
     let provider: any StepProvider
+    let social: SocialModel
     var settings: PersonalSettings
     var snapshots: [StepDaySnapshot] = []
     var goals: [GoalDaySnapshot] = []
@@ -25,6 +26,7 @@ import SwiftData
     init(container: ModelContainer, provider: any StepProvider) throws {
         repository = StepRepository(context: ModelContext(container))
         self.provider = provider
+        social = SocialModel(isDemo: provider.isMock)
         motionState = provider.state
         let defaults = UserDefaults.standard
         let installation = defaults.string(forKey: "installation") ?? UUID().uuidString
@@ -41,6 +43,37 @@ import SwiftData
             snapshots = try repository.all(owner: owner, source: source, timezone: settings.timezone)
         }
         catch { storageError = "Could not read local history: \(error.localizedDescription)" }
+    }
+    func restoreAccount() async {
+        if let id = await social.restore() {
+            do {
+                try await switchOwner(id.uuidString.lowercased())
+                try await social.loadProfile()
+            } catch { social.error = error.localizedDescription }
+        }
+    }
+    func switchOwner(_ newOwner: String, associateGuest: Bool = false) async throws {
+        suspend(); session = UUID()
+        let next = try repository.settings(owner: newOwner)
+        if associateGuest && newOwner != "guest" {
+            let guest = try repository.settings(owner: "guest")
+            let old = try repository.all(owner: "guest", source: source, timezone: guest.timezone)
+            let existing = try repository.all(owner: newOwner, source: source, timezone: next.timezone)
+            guard existing.isEmpty else { throw SensorFailure(message: "This account already has phone history. Guest history was kept separate.") }
+            next.timezone = guest.timezone; next.goal = guest.goal; next.startedAt = guest.startedAt; next.motionEnabled = guest.motionEnabled
+            for day in old {
+                day.owner = newOwner
+                day.key = StepDaySnapshot.key(owner: newOwner, source: source, interval: day.interval)
+            }
+            for goal in try GoalService(context: repository.context).snapshots(owner: "guest") {
+                repository.context.insert(GoalDaySnapshot(owner: newOwner, label: goal.label, target: goal.target))
+                repository.context.delete(goal)
+            }
+            guest.startedAt = nil; guest.motionEnabled = false
+            try repository.context.save()
+        }
+        owner = newOwner; settings = next; sensorError = nil; snapshots = []; goals = []
+        reload(); await refresh()
     }
     func setGoal(_ target: Int) throws {
         try GoalService(context: repository.context).change(to: target, settings: settings, now: Date())
