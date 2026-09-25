@@ -3,7 +3,6 @@ import SwiftUI
 struct TodayView: View {
     @Bindable var model: AppModel
     let showHistory: () -> Void
-    @State private var showGoal = false
     @ScaledMetric(relativeTo: .largeTitle) private var stepSize = 108
     private var todayColor: Color {
         model.today.map { StepStyle.color(steps: $0.steps, goal: model.settings.goal) } ?? StepStyle.green
@@ -32,7 +31,6 @@ struct TodayView: View {
         }
         .stepSurface()
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(isPresented: $showGoal) { GoalEditor(model: model) }
         .refreshable { await model.refresh() }
     }
     private var hero: some View {
@@ -45,16 +43,8 @@ struct TodayView: View {
                 .accessibilityLabel(model.today.map { "\($0.steps) steps today" } ?? "Steps unavailable")
             Text(model.today == nil ? (model.motionState == .unsupported ? "Steps unavailable on this device" : "Waiting for a phone reading") : "steps today")
                 .font(.title3).foregroundStyle(StepStyle.muted)
-            Button { showGoal = true } label: {
-                HStack(spacing: 9) {
-                    Image(systemName: model.today.map { $0.steps >= model.settings.goal } == true ? "checkmark.circle.fill" : "scope")
-                    Text(model.settings.startedAt == nil ? "Choose goal & home timezone" : "\(model.settings.goal.formatted()) daily goal")
-                    Image(systemName: "chevron.right").font(.caption2.bold())
-                }.font(.subheadline.weight(.semibold)).padding(.vertical, 11).padding(.horizontal, 16)
-                    .background(StepStyle.surface, in: Capsule())
-            }
-            .accessibilityLabel(model.settings.startedAt == nil ? "Choose goal & home timezone" : "Edit personal goal")
-            .padding(.top, 10)
+            Text(model.settings.startedAt == nil ? "Set your daily goal in Settings to begin." : "Daily goal · \(model.settings.goal.formatted()) steps")
+                .font(.subheadline).foregroundStyle(StepStyle.muted).padding(.top, 10)
             if let day = model.today {
                 Text(day.steps >= model.settings.goal
                      ? "Goal reached · \(Int((Double(day.steps) / Double(model.settings.goal) * 100).rounded()))%"
@@ -93,7 +83,7 @@ struct TodayView: View {
             }
             if model.motionState != .authorized { Text(model.motionState.message).font(.subheadline) }
             if let day = model.today {
-                Text("Measured through \(day.measuredThrough.formatted(date: .omitted, time: .shortened)) · \(model.settings.timezone)")
+                Text("Measured through \(day.measuredThrough.formatted(date: .omitted, time: .shortened)) · \(TimeZonePresentation.city(model.settings.timezone))")
                     .font(.caption).foregroundStyle(StepStyle.muted)
             }
             if !model.online { Label("Offline · local tracking continues", systemImage: "wifi.slash") }

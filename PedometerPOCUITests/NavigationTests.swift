@@ -4,7 +4,7 @@ final class NavigationTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing"]
         app.launch()
-        for title in ["Today", "History", "Groups", "Profile"] {
+        for title in ["Today", "History", "Groups", "Settings"] {
             XCTAssertTrue(app.tabBars.buttons[title].exists)
             app.tabBars.buttons[title].tap()
         }
@@ -17,7 +17,19 @@ final class NavigationTests: XCTestCase {
         app.launchArguments = ["-ui-testing"]
         app.launch()
         XCTAssertTrue(app.staticTexts["Steps unavailable"].waitForExistence(timeout: 5))
-        app.buttons["Choose goal & home timezone"].tap()
+        XCTAssertFalse(app.buttons["Edit personal goal"].exists)
+        XCTAssertFalse(app.buttons["Daily goal"].exists)
+        app.tabBars.buttons["Settings"].tap()
+        app.buttons["homeTimezone"].tap()
+        app.buttons["Choose home time zone"].tap()
+        let search = app.searchFields["Search city or time zone"]
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("London")
+        app.buttons["timezone-Europe/London"].tap()
+        XCTAssertTrue(app.staticTexts["London"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons["Settings"].tap()
+        app.buttons["Daily goal"].tap()
         let input = app.textFields["goalInput"]
         XCTAssertTrue(input.waitForExistence(timeout: 5))
         XCTAssertEqual(input.value as? String, "10000")
@@ -30,11 +42,14 @@ final class NavigationTests: XCTestCase {
         input.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 5) + "17500")
         XCTAssertEqual(input.value as? String, "17500")
         app.buttons["saveGoal"].tap()
-        XCTAssertTrue(app.buttons["Edit personal goal"].waitForExistence(timeout: 5))
-        app.buttons["Edit personal goal"].tap()
+        XCTAssertTrue(app.buttons["Daily goal"].waitForExistence(timeout: 5))
+        app.buttons["Daily goal"].tap()
         XCTAssertTrue(input.waitForExistence(timeout: 5))
         XCTAssertEqual(input.value as? String, "17500")
         app.buttons["saveGoal"].tap()
+        app.buttons["homeTimezone"].tap()
+        XCTAssertTrue(app.staticTexts["London"].exists)
+        XCTAssertFalse(app.buttons["Choose home time zone"].exists)
         app.tabBars.buttons["History"].tap()
         XCTAssertTrue(app.staticTexts["No data"].firstMatch.exists)
     }

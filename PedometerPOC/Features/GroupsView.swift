@@ -7,7 +7,7 @@ struct GroupsView: View {
     var body: some View {
         Group {
             if model.social.userID == nil || model.social.profile == nil {
-                ContentUnavailableView("Walk together, privately", systemImage: "person.3", description: Text("Sign in and save your profile in the Profile tab to create or join a group. Personal tracking always works without an account."))
+                ContentUnavailableView("Walk together, privately", systemImage: "person.3", description: Text("Open Profile & account in Settings to sign in and create or join a group. Personal tracking always works without an account."))
             } else {
                 List {
                     Section {

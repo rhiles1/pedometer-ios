@@ -54,62 +54,9 @@ struct HistoryView: View {
                         }
                     }.font(.caption).accessibilityElement(children: .combine).listRowBackground(StepStyle.surface)
                 }
-            } header: { Text(model.settings.timezone) } footer: {
+            } header: { Text(TimeZonePresentation.name(model.settings.timezone)) } footer: {
                 Text("Gaps are unknown, not zero. Saved history stays on this phone. Uninstalling can lose older history; cloud sharing is not a full history backup.")
             }
         }.navigationTitle("History").stepSurface().refreshable { await model.refresh() }
-    }
-}
-
-struct GoalEditor: View {
-    @Bindable var model: AppModel
-    @Environment(\.dismiss) private var dismiss
-    @State private var target = "10000"
-    @State private var timezone = TimeZone.current.identifier
-    @State private var error: String?
-    @FocusState private var customFocused: Bool
-    var presets: some View {
-        ForEach([5000, 8000, 10000, 15000, 20000, 30000], id: \.self) { value in
-            Button(value.formatted()) { target = String(value); customFocused = false }
-                .buttonStyle(.bordered)
-                .tint(target == String(value) ? StepStyle.green : StepStyle.muted)
-                .frame(maxWidth: .infinity)
-        }
-    }
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section("Your daily goal") {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 90))], spacing: 10) { presets }
-                    Button("Custom", systemImage: "pencil") { customFocused = true }
-                    HStack {
-                        Text("Custom goal")
-                        TextField("Steps", text: $target).keyboardType(.numberPad)
-                            .multilineTextAlignment(.trailing).focused($customFocused)
-                            .accessibilityLabel("Custom goal in steps").accessibilityIdentifier("goalInput")
-                    }
-                    Text("10,000 is the default. Choose the daily goal that works for you.").font(.footnote)
-                }
-                Section("Your day") {
-                    if model.settings.startedAt == nil {
-                        Picker("Home timezone", selection: $timezone) {
-                            ForEach(TimeZone.knownTimeZoneIdentifiers, id: \.self) { Text($0).tag($0) }
-                        }
-                    } else { Text(model.settings.timezone) }
-                    Text("Your home timezone stays fixed for this POC, including when you travel. Goal changes affect today and future days.").font(.footnote)
-                }
-                if let error { Text(error).foregroundStyle(.red) }
-            }.navigationTitle("Personal goal").stepSurface().toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        guard let value = Int(target), (1...Int(Int32.max)).contains(value) else { error = "Enter a positive whole number."; return }
-                        if model.settings.startedAt == nil { model.settings.timezone = timezone }
-                        do { try model.setGoal(value); dismiss() } catch { self.error = error.localizedDescription }
-                    }.accessibilityIdentifier("saveGoal")
-                }
-            }
-            .onAppear { target = String(model.settings.goal); timezone = model.settings.timezone }
-        }
     }
 }

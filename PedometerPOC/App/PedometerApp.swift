@@ -57,8 +57,8 @@ struct RootView: View {
                 .tabItem { Label("History", systemImage: "calendar") }.tag(1)
             NavigationStack { GroupsView(model: model) }
                 .tabItem { Label("Groups", systemImage: "person.3") }.tag(2)
-            NavigationStack { ProfileView(model: model) }
-                .tabItem { Label("Profile", systemImage: "person.crop.circle") }.tag(3)
+            NavigationStack { SettingsView(model: model) }
+                .tabItem { Label("Settings", systemImage: "gearshape") }.tag(3)
         }
         .background(StepStyle.background)
         .id(model.owner)

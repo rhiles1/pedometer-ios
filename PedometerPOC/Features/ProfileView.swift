@@ -9,18 +9,17 @@ struct ProfileView: View {
     @State private var name = ""
     @State private var selection: PhotosPickerItem?
     @State private var showSignOut = false
-    @State private var showGoal = false
     @State private var showReplacement = false
     @State private var showDeletion = false
     var social: SocialModel { model.social }
     var body: some View {
         Form {
-            Section("Personal settings") {
-                LabeledContent("Daily goal", value: model.settings.goal.formatted())
-                LabeledContent("Home timezone", value: model.settings.timezone)
-                Button("Edit goal") { showGoal = true }
+            if social.configurationMessage != nil {
+                Section("Account access") {
+                    Label("Accounts aren't available in this build", systemImage: "person.crop.circle.badge.exclamationmark")
+                    Text("You can still use personal goals and history.").font(.subheadline).foregroundStyle(StepStyle.muted)
+                }.listRowBackground(StepStyle.surface)
             }
-            if let message = social.configurationMessage { Section("Cloud setup") { Text(message) } }
             else if social.userID == nil {
                 Section("An account is optional") {
                     Text("Personal steps and history work offline. Sign in only when you want a cloud profile or private walking groups.")
@@ -67,12 +66,7 @@ struct ProfileView: View {
             }
             if social.busy { ProgressView("Working…") }
             if let error = social.error { Section("Cloud status") { Text(error).foregroundStyle(.red) } }
-            Section("Privacy") {
-                Text("iPhone only. No Watch, HealthKit, GPS, advertising, or AI. Only group-eligible summaries are uploaded after consent. Open the app regularly to preserve history and update your groups.")
-                Text("Group summaries are retained for 30 days. Leaving removes that membership's shared steps. Profile photos cannot be recalled from someone who already downloaded them.")
-            }
-        }.navigationTitle("Profile").stepSurface()
-            .sheet(isPresented: $showGoal) { GoalEditor(model: model) }
+        }.navigationTitle("Profile & account").navigationBarTitleDisplayMode(.inline).stepSurface()
             .sheet(isPresented: $showDeletion) { DeleteAccountView(model: model) }
             .confirmationDialog("Sign out? Your private account history stays on this phone and is hidden from other accounts.", isPresented: $showSignOut, titleVisibility: .visible) {
                 Button("Sign out", role: .destructive) { run { try await model.signOut() } }
