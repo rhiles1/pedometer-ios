@@ -52,7 +52,7 @@ struct RootView: View {
     @State private var selectedTab = 0
     var body: some View {
         TabView(selection: $selectedTab) {
-            NavigationStack { TodayView(model: model, showHistory: { selectedTab = 1 }) }.tabItem { Label("Today", systemImage: "chart.bar.fill") }.tag(0)
+            NavigationStack { TodayView(model: model) }.tabItem { Label("Today", systemImage: "chart.bar.fill") }.tag(0)
             NavigationStack { HistoryView(model: model) }
                 .tabItem { Label("History", systemImage: "calendar") }.tag(1)
             NavigationStack { GroupsView(model: model) }

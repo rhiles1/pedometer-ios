@@ -9,7 +9,8 @@ final class NavigationTests: XCTestCase {
             app.tabBars.buttons[title].tap()
         }
         app.tabBars.buttons["Today"].tap()
-        app.buttons["View history"].tap()
+        XCTAssertFalse(app.buttons["View history"].exists)
+        app.tabBars.buttons["History"].tap()
         XCTAssertTrue(app.navigationBars["History"].exists)
     }
     @MainActor func testGoalOnboardingAndHonestMissingHistory() {

@@ -2,7 +2,6 @@ import SwiftUI
 
 struct TodayView: View {
     @Bindable var model: AppModel
-    let showHistory: () -> Void
     @Environment(\.scenePhase) private var scenePhase
     @State private var isVisible = false
     @State private var celebration: MilestoneCelebration?
@@ -28,11 +27,6 @@ struct TodayView: View {
                     Text("Pedometer").font(.system(.largeTitle, design: .rounded, weight: .bold))
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
-                    Button("View history", systemImage: "chart.xyaxis.line") { showHistory() }
-                        .labelStyle(.iconOnly).font(.title3)
-                        .frame(width: 44, height: 44)
-                        .background(StepStyle.surface, in: Circle())
-                        .overlay(Circle().strokeBorder(StepStyle.green.opacity(0.2)))
                 }
                 hero
                 weeklyChart
