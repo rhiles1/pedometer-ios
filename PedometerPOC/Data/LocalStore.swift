@@ -15,6 +15,8 @@ import SwiftData
     var revision: Int
     var coverage: String
     var synthetic: Bool
+    /// Local presentation receipt; never included in shared step snapshots.
+    var celebratedMilestone: Int? = nil
     init(owner: String, source: String, interval: DayInterval, reading: Measurement, synthetic: Bool) {
         key = Self.key(owner: owner, source: source, interval: interval)
         self.owner = owner; self.source = source; timezone = interval.timezone; label = interval.label
