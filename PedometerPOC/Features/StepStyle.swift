@@ -111,6 +111,13 @@ struct WeekBars: View {
                                 .accessibilityValue(day.steps == nil ? "Unknown, not zero" : "\(day.reached ? "Goal reached" : "Below goal"), \(day.goal) step \(day.usesCurrentGoal ? "current comparison goal" : "saved goal")")
                         }
                     }.frame(height: baseline, alignment: .bottom)
+                    Text("\(model.settings.goal.formatted()) goal")
+                        .font(.caption2.weight(.semibold)).foregroundStyle(StepStyle.green)
+                        .padding(.horizontal, 6).padding(.vertical, 3)
+                        .background(chartBackground.opacity(0.95), in: Capsule())
+                        .frame(maxWidth: .infinity, alignment: .trailing).padding(.trailing, 4)
+                        .offset(y: baseline - height * Double(model.settings.goal) / peak - 12)
+                        .accessibilityLabel("Goal line, \(model.settings.goal) steps")
                 }
             }.frame(height: height + 24)
             HStack(spacing: spacing) {
@@ -120,15 +127,6 @@ struct WeekBars: View {
                         .frame(maxWidth: .infinity)
                 }
             }
-            HStack(spacing: 6) {
-                Line().stroke(StepStyle.green.opacity(0.7), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])).frame(width: 18, height: 1)
-                Text(Set(days.map(\.goal)).count == 1 ? "Goal · \(days.first!.goal.formatted())" : "Daily goals · Today \(model.settings.goal.formatted())")
-                    .font(.caption2.weight(.medium)).foregroundStyle(StepStyle.muted)
-                Spacer()
-            }.padding(.top, 2)
         }
-    }
-    private struct Line: Shape {
-        func path(in rect: CGRect) -> Path { Path { $0.move(to: CGPoint(x: 0, y: rect.midY)); $0.addLine(to: CGPoint(x: rect.maxX, y: rect.midY)) } }
     }
 }

@@ -22,7 +22,10 @@
 		50800FB1D4BA4A8C14067EA2 /* OutboxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAEA1D3610A3A05265027ADC /* OutboxTests.swift */; };
 		54A6BF27F05447DF97952F65 /* ScopedBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0879437F339D389483973CE9 /* ScopedBackend.swift */; };
 		5687438B6C4CB83D707503E4 /* StepTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C43A56D35131D8645D7962EB /* StepTests.swift */; };
+		58BEAE676E00BC6EA5C8D941 /* HistoryImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D015D20C841831719A9909A /* HistoryImport.swift */; };
+		6DF41A46A52A890C246A9AC8 /* HistoryImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAEE2878A4DC7B4B63543EBF /* HistoryImportView.swift */; };
 		77143EE9B92DB9EC01BE5D63 /* ActivityProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = D978ACFF647115DC814451AA /* ActivityProgress.swift */; };
+		7714B4D76AC36C7C4FF4A6D7 /* HistoryImportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1694BFAB2A8FD8F751408B9A /* HistoryImportTests.swift */; };
 		77272567FD431257BA627FF4 /* StepMilestone.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47F1103D8BF64281F0586BD6 /* StepMilestone.swift */; };
 		7C00AE54D02DBA6A4AE4309E /* GroupsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 621E677D08E3D3298B03F13C /* GroupsView.swift */; };
 		7D413931AD4251E8B7ED4E50 /* PedometerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27EF4B891D13921E369C368E /* PedometerApp.swift */; };
@@ -64,7 +67,9 @@
 		05295E953AD13AC4D05D794A /* LocalStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalStore.swift; sourceTree = "<group>"; };
 		07F03F32F647F277F9E4160D /* PedometerPOCTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PedometerPOCTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		0879437F339D389483973CE9 /* ScopedBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScopedBackend.swift; sourceTree = "<group>"; };
+		0D015D20C841831719A9909A /* HistoryImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryImport.swift; sourceTree = "<group>"; };
 		1627E258884D6BE6A0E7EA33 /* LeaderboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderboardView.swift; sourceTree = "<group>"; };
+		1694BFAB2A8FD8F751408B9A /* HistoryImportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryImportTests.swift; sourceTree = "<group>"; };
 		2395D9B16EA8926CF5CB8100 /* StepProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepProvider.swift; sourceTree = "<group>"; };
 		27EF4B891D13921E369C368E /* PedometerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PedometerApp.swift; sourceTree = "<group>"; };
 		2820CAC2ADE52BD4ACFE9AC8 /* FailureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FailureTests.swift; sourceTree = "<group>"; };
@@ -86,6 +91,7 @@
 		9FDE45650012FC98FED79944 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 		A205DDC2EF63FF9BB93283BD /* StepStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepStyle.swift; sourceTree = "<group>"; };
 		A9214523AA3BB408F13ED6D1 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		AAEE2878A4DC7B4B63543EBF /* HistoryImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryImportView.swift; sourceTree = "<group>"; };
 		B0ED5F5F06830E5D1A7FAF26 /* MilestoneConfetti.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MilestoneConfetti.swift; sourceTree = "<group>"; };
 		B59C7CDB4B38F20E6EEEE35F /* MilestoneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MilestoneTests.swift; sourceTree = "<group>"; };
 		B7578A622F6EB710FBC85056 /* SyncCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncCoordinator.swift; sourceTree = "<group>"; };
@@ -131,6 +137,7 @@
 				938364DF7B368DA9ECFE8643 /* AvatarTests.swift */,
 				2820CAC2ADE52BD4ACFE9AC8 /* FailureTests.swift */,
 				8265224620F6FDC6D44CFA32 /* GoalTests.swift */,
+				1694BFAB2A8FD8F751408B9A /* HistoryImportTests.swift */,
 				B59C7CDB4B38F20E6EEEE35F /* MilestoneTests.swift */,
 				DAEA1D3610A3A05265027ADC /* OutboxTests.swift */,
 				E6497C5DC80A4CCE0D2C9F79 /* SkeletonTests.swift */,
@@ -163,6 +170,7 @@
 			isa = PBXGroup;
 			children = (
 				82649536FF9B192F00EFC42E /* GroupRepository.swift */,
+				0D015D20C841831719A9909A /* HistoryImport.swift */,
 				05295E953AD13AC4D05D794A /* LocalStore.swift */,
 				0879437F339D389483973CE9 /* ScopedBackend.swift */,
 				4AE3A1EE076C9ED614E9B260 /* SecureStore.swift */,
@@ -228,6 +236,7 @@
 				F258FC6CF3E31A322A77F07A /* DeleteAccountView.swift */,
 				EFC5701BA09267C5F5AFA047 /* GoalEditor.swift */,
 				621E677D08E3D3298B03F13C /* GroupsView.swift */,
+				AAEE2878A4DC7B4B63543EBF /* HistoryImportView.swift */,
 				D6465A900B084E4C4C6EAF52 /* HistoryView.swift */,
 				1627E258884D6BE6A0E7EA33 /* LeaderboardView.swift */,
 				B0ED5F5F06830E5D1A7FAF26 /* MilestoneConfetti.swift */,
@@ -363,6 +372,7 @@
 				4B44CD48DAC15D66ECEBD217 /* AvatarTests.swift in Sources */,
 				D369FE5D4F945CEBFB6447D4 /* FailureTests.swift in Sources */,
 				DD9AA7041855C880CC53FA81 /* GoalTests.swift in Sources */,
+				7714B4D76AC36C7C4FF4A6D7 /* HistoryImportTests.swift in Sources */,
 				DACF3A2847EAB6DCB9E848B1 /* MilestoneTests.swift in Sources */,
 				50800FB1D4BA4A8C14067EA2 /* OutboxTests.swift in Sources */,
 				03AD58209597D23C8DA1E631 /* SkeletonTests.swift in Sources */,
@@ -390,6 +400,8 @@
 				39FED23918EF6012C07FC82A /* GoalService.swift in Sources */,
 				24952E76D80BB4B199AA1A28 /* GroupRepository.swift in Sources */,
 				7C00AE54D02DBA6A4AE4309E /* GroupsView.swift in Sources */,
+				58BEAE676E00BC6EA5C8D941 /* HistoryImport.swift in Sources */,
+				6DF41A46A52A890C246A9AC8 /* HistoryImportView.swift in Sources */,
 				01847327FC247C769538118D /* HistoryView.swift in Sources */,
 				979F93E25718E6DDBB5CA9D1 /* LeaderboardView.swift in Sources */,
 				0F7CAD7AC0D41C62FA724E29 /* LocalStore.swift in Sources */,

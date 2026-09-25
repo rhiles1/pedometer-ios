@@ -1,5 +1,22 @@
 import XCTest
 final class NavigationTests: XCTestCase {
+    @MainActor func testImportAndCreateGroupEntryPoints() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing"]
+        app.launch()
+        app.tabBars.buttons["History"].tap()
+        app.buttons["All"].tap()
+        XCTAssertTrue(app.staticTexts["All saved history"].exists)
+        app.buttons["Import history"].tap()
+        XCTAssertTrue(app.buttons["Choose CSV file"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Recover phone history"].exists)
+        app.buttons["Done"].tap()
+        app.tabBars.buttons["Groups"].tap()
+        XCTAssertTrue(app.buttons["createGroup"].exists)
+        XCTAssertTrue(app.buttons["Join with a code"].exists)
+        app.buttons["createGroup"].tap()
+        XCTAssertTrue(app.navigationBars["Profile & account"].waitForExistence(timeout: 5))
+    }
     @MainActor func testFourTabs() {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing"]

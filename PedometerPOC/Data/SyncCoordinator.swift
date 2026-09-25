@@ -64,7 +64,7 @@ struct SnapshotBatch: Encodable { let p_source_id: UUID; let p_device_token: Str
         try context.fetch(FetchDescriptor(predicate: #Predicate<PendingStepSync> { $0.owner == owner }))
     }
     func enqueue(owner: String, sourceID: UUID, snapshot: StepDaySnapshot, membership: UUID) throws {
-        guard !snapshot.synthetic, snapshot.owner == owner else { throw SensorFailure(message: "Synthetic or another account's measurements cannot be shared.") }
+        guard !snapshot.synthetic, !snapshot.isImported, snapshot.owner == owner else { throw SensorFailure(message: "Only this account's real phone measurements can be shared. Imported history stays local.") }
         let receiptKey = "receipt.\(sourceID).\(membership).\(snapshot.label)"
         if let (acknowledged, _) = try cached(Int.self, owner: owner, kind: receiptKey), acknowledged >= snapshot.revision { return }
         let payload = SnapshotPayload(membership_id: membership, day: snapshot.label, interval_start: snapshot.start, interval_end: snapshot.end, steps: snapshot.steps, measured_through: snapshot.measuredThrough, queried_at: snapshot.queriedAt, revision: snapshot.revision, coverage: snapshot.coverage)
@@ -150,7 +150,7 @@ struct SnapshotBatch: Encodable { let p_source_id: UUID; let p_device_token: Str
                 status = "View only: another iPhone is primary. Replace it explicitly in Profile."; return
             }
             let client = try await model.social.authorizedClient()
-            let groups: [WalkingGroup] = try await client.rpc("get_my_groups").execute().value
+            let groups: [WalkingGroup] = try await client.rpc("get_my_groups_with_photos").execute().value
             guard captured == model.scope else { return }
             model.social.groups = groups
             try outbox.cache(groups, owner: owner, kind: "groups")
@@ -209,7 +209,7 @@ struct SnapshotBatch: Encodable { let p_source_id: UUID; let p_device_token: Str
                         guard interval.start < min(interval.end, now) else { continue }
                         let snapshot: StepDaySnapshot?
                         if let reused = readings[interval] { snapshot = reused }
-                        else if let personal = model.snapshots.first(where: { $0.interval == interval }) { snapshot = personal; readings[interval] = personal }
+                        else if let personal = model.snapshots.first(where: { $0.interval == interval && !$0.isImported }) { snapshot = personal; readings[interval] = personal }
                         else {
                             do {
                                 let reading = try await model.provider.query(interval, through: now)
@@ -225,7 +225,7 @@ struct SnapshotBatch: Encodable { let p_source_id: UUID; let p_device_token: Str
             }
     }
     func enqueueKnown(_ snapshot: StepDaySnapshot, model: AppModel) throws {
-        guard !model.isDemo, model.owner != "guest", let primary = source, primary.can_upload, let sourceID = primary.source_id else { return }
+        guard !model.isDemo, !snapshot.isImported, model.owner != "guest", let primary = source, primary.can_upload, let sourceID = primary.source_id else { return }
         for group in model.social.groups {
             let boundary = DayBoundaryService(timezone: group.timezone)
             let day = boundary.day(containing: snapshot.start)

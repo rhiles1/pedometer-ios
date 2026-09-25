@@ -36,6 +36,9 @@ struct TodayView: View {
         .stepSurface()
         .toolbar(.hidden, for: .navigationBar)
         .refreshable { await model.refresh() }
+        .contentShape(Rectangle())
+        .simultaneousGesture(TapGesture(count: 2).onEnded { replayConfetti() })
+        .accessibilityAction(named: "Celebrate with confetti") { replayConfetti() }
         .overlay {
             if let celebration { MilestoneConfetti(celebration: celebration) }
         }
@@ -51,10 +54,15 @@ struct TodayView: View {
         }
         .task(id: celebration?.id) {
             guard let celebration else { return }
-            UIAccessibility.post(notification: .announcement, argument: celebration.milestone.message)
+            UIAccessibility.post(notification: .announcement, argument: celebration.message)
             do { try await Task.sleep(for: .seconds(4)) } catch { return }
             self.celebration = nil
         }
+    }
+    private func replayConfetti() {
+        guard isVisible, model.isForeground else { return }
+        let tier = StepMilestone.reached(steps: model.today?.steps ?? 0)
+        celebration = MilestoneCelebration(milestone: tier ?? .tenThousand, caption: tier == nil ? "Keep moving!" : nil)
     }
     private func celebrateIfNeeded() {
         guard isVisible, scenePhase == .active, model.isForeground,

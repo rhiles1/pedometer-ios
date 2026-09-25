@@ -15,6 +15,8 @@ struct MilestoneCelebration: Identifiable {
     let id = UUID()
     let milestone: StepMilestone
     let startedAt = Date()
+    var caption: String? = nil
+    var message: String { caption ?? milestone.message }
 }
 
 /// Bounded, decorative particles only. This view never creates step readings.
@@ -49,7 +51,7 @@ struct MilestoneConfetti: View {
                     }
                 }.clipped()
             }
-            Label(celebration.milestone.message, systemImage: "sparkles")
+            Label(celebration.message, systemImage: "sparkles")
                 .font(.system(.headline, design: .rounded, weight: .bold))
                 .foregroundStyle(celebration.milestone.palette[0])
                 .padding(.horizontal, 20).padding(.vertical, 12)
