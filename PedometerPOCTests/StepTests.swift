@@ -4,6 +4,44 @@ import Testing
 @testable import PedometerPOC
 
 struct StepTests {
+    // Exercise the actual SDK handlers from a background queue, even though the
+    // simulator cannot provide pedometer data. A MainActor-inherited handler traps.
+    @Test(arguments: [false, true]) @MainActor
+    func queryCallbackAcceptsBackgroundDelivery(withError: Bool) async {
+        let now = Date()
+        let result = await withCheckedContinuation { continuation in
+            let handler = PedometerCallbacks.query(through: now, issued: now) { result in
+                continuation.resume(returning: result)
+            }
+            DispatchQueue.global().async {
+                handler(nil, withError ? SensorFailure(message: "Sensor unavailable") : nil)
+            }
+        }
+        guard case .failure(let error) = result else {
+            Issue.record("A missing measurement must not become a successful zero")
+            return
+        }
+        #expect(error.message == (withError ? "Sensor unavailable" : "No measurement was returned. Try again."))
+    }
+
+    @Test(arguments: [false, true]) @MainActor
+    func liveCallbackReturnsToMainActor(withError: Bool) async {
+        let result = await withCheckedContinuation { continuation in
+            let handler = PedometerCallbacks.live { result in
+                MainActor.preconditionIsolated()
+                continuation.resume(returning: result)
+            }
+            DispatchQueue.global().async {
+                handler(nil, withError ? SensorFailure(message: "Sensor unavailable") : nil)
+            }
+        }
+        guard case .failure(let error) = result else {
+            Issue.record("A missing live measurement must not become a successful zero")
+            return
+        }
+        #expect(error.message == (withError ? "Sensor unavailable" : "No live measurement was returned."))
+    }
+
     func date(_ value: String) -> Date { ISO8601DateFormatter().date(from: value)! }
     @Test func dstBoundaries() {
         let service = DayBoundaryService(timezone: "America/New_York")

@@ -18,6 +18,36 @@ struct SensorFailure: LocalizedError, Sendable {
     var errorDescription: String? { message }
 }
 
+/// Core Motion invokes these handlers on its own queue. Create them outside the
+/// provider's MainActor isolation and extract SDK objects before crossing actors.
+enum PedometerCallbacks {
+    nonisolated static func query(through end: Date, issued: Date,
+        completion: @escaping @Sendable (Result<Measurement, SensorFailure>) -> Void
+    ) -> @Sendable (CMPedometerData?, (any Error)?) -> Void {
+        { data, error in
+            if let error { completion(.failure(SensorFailure(message: error.localizedDescription))) }
+            else if let data {
+                completion(.success(Measurement(steps: data.numberOfSteps.intValue,
+                    measuredThrough: min(data.endDate, end), queriedAt: issued)))
+            } else { completion(.failure(SensorFailure(message: "No measurement was returned. Try again."))) }
+        }
+    }
+
+    nonisolated static func live(
+        receive: @escaping @MainActor @Sendable (Result<Measurement, SensorFailure>) -> Void
+    ) -> @Sendable (CMPedometerData?, (any Error)?) -> Void {
+        { data, error in
+            let result: Result<Measurement, SensorFailure>
+            if let error { result = .failure(SensorFailure(message: error.localizedDescription)) }
+            else if let data {
+                result = .success(Measurement(steps: data.numberOfSteps.intValue,
+                    measuredThrough: data.endDate, queriedAt: Date()))
+            } else { result = .failure(SensorFailure(message: "No live measurement was returned.")) }
+            Task { @MainActor in receive(result) }
+        }
+    }
+}
+
 @MainActor protocol StepProvider {
     var state: MotionState { get }
     var isMock: Bool { get }
@@ -44,26 +74,15 @@ struct SensorFailure: LocalizedError, Sendable {
         let end = min(interval.end, through)
         guard interval.start < end else { throw SensorFailure(message: "This day has not started.") }
         return try await withCheckedThrowingContinuation { continuation in
-            pedometer.queryPedometerData(from: interval.start, to: end) { data, error in
-                // Extract Sendable primitives here; CMPedometerData never crosses actors.
-                if let error { continuation.resume(throwing: SensorFailure(message: error.localizedDescription)) }
-                else if let data {
-                    continuation.resume(returning: Measurement(steps: data.numberOfSteps.intValue,
-                        measuredThrough: min(data.endDate, end), queriedAt: issued))
-                } else { continuation.resume(throwing: SensorFailure(message: "No measurement was returned. Try again.")) }
-            }
+            pedometer.queryPedometerData(from: interval.start, to: end,
+                withHandler: PedometerCallbacks.query(through: end, issued: issued) { result in
+                    continuation.resume(with: result)
+                })
         }
     }
     func start(_ interval: DayInterval, receive: @escaping @MainActor @Sendable (Result<Measurement, SensorFailure>) -> Void) {
         stop()
-        pedometer.startUpdates(from: interval.start) { data, error in
-            let result: Result<Measurement, SensorFailure>
-            if let error { result = .failure(SensorFailure(message: error.localizedDescription)) }
-            else if let data {
-                result = .success(Measurement(steps: data.numberOfSteps.intValue, measuredThrough: data.endDate, queriedAt: Date()))
-            } else { result = .failure(SensorFailure(message: "No live measurement was returned.")) }
-            Task { @MainActor in receive(result) }
-        }
+        pedometer.startUpdates(from: interval.start, withHandler: PedometerCallbacks.live(receive: receive))
     }
     func stop() { pedometer.stopUpdates() }
 }
