@@ -17,15 +17,20 @@ struct HistoryView: View {
                     Text("Last \(count) days · Saved on this iPhone").font(.caption).foregroundStyle(StepStyle.muted)
                 }.padding(.vertical, 8)
                 if count == 7 {
-                    WeekBars(model: model, height: 160).padding(.vertical, 12)
+                    WeekBars(model: model, height: 160, chartBackground: StepStyle.surface).padding(.vertical, 12)
                 } else {
-                    Chart(days.reversed(), id: \.label) { interval in
+                    Chart {
+                        RuleMark(y: .value("Current goal", model.settings.goal))
+                            .foregroundStyle(StepStyle.green.opacity(0.7)).lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                            .annotation(position: .top, alignment: .leading) { Text("Current goal").font(.caption2).foregroundStyle(StepStyle.muted) }
+                        ForEach(Array(days.reversed()), id: \.label) { interval in
                         if let reading = model.snapshots.first(where: { $0.interval == interval }) {
-                            let goal = model.goals.first { $0.label == interval.label }?.target
+                            let goal = model.activityDay(interval).goal
                             BarMark(x: .value("Date", interval.label), y: .value("Steps", reading.steps))
                                 .foregroundStyle(StepStyle.color(steps: reading.steps, goal: goal))
                                 .cornerRadius(3)
                                 .accessibilityLabel("\(interval.label), \(reading.steps) steps")
+                        }
                         }
                     }.chartXScale(domain: days.reversed().map(\.label)).chartXAxis(.hidden)
                         .chartYAxis { AxisMarks(position: .leading) }.frame(height: 180)
@@ -40,13 +45,11 @@ struct HistoryView: View {
                             Text(interval.label).font(.headline)
                             Spacer()
                             Text(reading.map { "\($0.steps.formatted()) steps" } ?? "No data")
-                                .foregroundStyle(reading.map { StepStyle.color(steps: $0.steps, goal: model.goals.first { goal in goal.label == interval.label }?.target) } ?? StepStyle.muted)
+                                .foregroundStyle(reading.map { StepStyle.color(steps: $0.steps, goal: model.activityDay(interval).goal) } ?? StepStyle.muted)
                         }
                         if let reading {
-                            let goal = model.goals.first { $0.label == interval.label }?.target
-                            if let goal {
-                                Text("Goal \(goal.formatted()) · \(reading.steps >= goal ? "Reached" : "Not reached")")
-                            } else { Text("Before goal tracking · No goal assigned") }
+                            let activity = model.activityDay(interval)
+                            Text("\(activity.usesCurrentGoal ? "Current goal" : "Goal") \(activity.goal.formatted()) · \(activity.reached ? "Reached" : "Not reached")")
                             if reading.coverage != "complete" && interval.end <= model.now { Text("Partial coverage").foregroundStyle(.orange) }
                         } else {
                             Text(interval.start < model.now.addingTimeInterval(-604800) ? "Not saved; no longer retrievable from this iPhone" : "Not retrieved from this iPhone")
@@ -55,7 +58,7 @@ struct HistoryView: View {
                     }.font(.caption).accessibilityElement(children: .combine).listRowBackground(StepStyle.surface)
                 }
             } header: { Text(TimeZonePresentation.name(model.settings.timezone)) } footer: {
-                Text("Gaps are unknown, not zero. Saved history stays on this phone. Uninstalling can lose older history; cloud sharing is not a full history backup.")
+                Text("Days before goal tracking are compared with your current goal. Saved historical goals stay unchanged. Gaps are unknown, not zero. Saved history stays on this phone; cloud sharing is not a full history backup.")
             }
         }.navigationTitle("History").stepSurface().refreshable { await model.refresh() }
     }

@@ -73,7 +73,6 @@ struct TodayView: View {
     }
     private var hero: some View {
         VStack(spacing: 5) {
-            Text("TODAY").font(.caption.weight(.bold)).tracking(3).foregroundStyle(StepStyle.muted)
             Text(model.today.map { $0.steps.formatted() } ?? "—")
                 .font(.system(size: stepSize, weight: .medium, design: .rounded))
                 .tracking(-4).lineLimit(1).minimumScaleFactor(0.4)
@@ -81,8 +80,10 @@ struct TodayView: View {
                 .accessibilityLabel(model.today.map { "\($0.steps) steps today" } ?? "Steps unavailable")
             Text(model.today == nil ? (model.motionState == .unsupported ? "Steps unavailable on this device" : "Waiting for a phone reading") : "steps today")
                 .font(.title3).foregroundStyle(StepStyle.muted)
-            Text(model.settings.startedAt == nil ? "Set your daily goal in Settings to begin." : "Daily goal · \(model.settings.goal.formatted()) steps")
-                .font(.subheadline).foregroundStyle(StepStyle.muted).padding(.top, 10)
+            if model.settings.startedAt == nil {
+                Text("Set your daily goal in Settings to begin.")
+                    .font(.subheadline).foregroundStyle(StepStyle.muted).padding(.top, 10)
+            }
             if let day = model.today {
                 Text(day.steps >= model.settings.goal
                      ? "Goal reached · \(Int((Double(day.steps) / Double(model.settings.goal) * 100).rounded()))%"
@@ -96,7 +97,8 @@ struct TodayView: View {
             HStack {
                 Text("LAST 7 DAYS").font(.caption.weight(.bold)).tracking(1.5)
                 Spacer()
-                Text("\(recentReadings.count)/7 recorded").font(.caption)
+                Label("\(model.currentStreak) day streak", systemImage: "flame.fill")
+                    .font(.caption.weight(.semibold)).foregroundStyle(StepStyle.green)
             }.foregroundStyle(StepStyle.muted)
             WeekBars(model: model, height: 215)
             HStack(spacing: 8) {
@@ -108,6 +110,9 @@ struct TodayView: View {
             }
             if recentReadings.isEmpty {
                 Text("No saved readings yet. Gaps are unknown, not zero.").font(.caption).foregroundStyle(StepStyle.muted)
+            } else {
+                Text("Best streak · \(model.bestStreak) days   ·   \(recentReadings.count)/7 recorded")
+                    .font(.caption).foregroundStyle(StepStyle.muted)
             }
         }
     }

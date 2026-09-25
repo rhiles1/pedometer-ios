@@ -35,6 +35,18 @@ import Supabase
     var scope: ReadingContext { ReadingContext(owner: owner, source: source, session: session, generation: generation) }
     var today: StepDaySnapshot? { snapshots.first { $0.label == boundaries.day(containing: now).label } }
     var isDemo: Bool { provider.isMock }
+    func activityDay(_ interval: DayInterval) -> ActivityDay {
+        ActivityDay(interval: interval, steps: snapshots.first { $0.interval == interval }?.steps,
+                    savedGoal: goals.first { $0.label == interval.label }?.target, currentGoal: settings.goal)
+    }
+    var activityHistory: [ActivityDay] {
+        let targets = Dictionary(uniqueKeysWithValues: goals.map { ($0.label, $0.target) })
+        return snapshots.sorted { $0.start < $1.start }.map {
+            ActivityDay(interval: $0.interval, steps: $0.steps, savedGoal: targets[$0.label], currentGoal: settings.goal)
+        }
+    }
+    var currentStreak: Int { Streaks.current(in: activityHistory, today: boundaries.day(containing: now)) }
+    var bestStreak: Int { Streaks.best(in: activityHistory) }
 
     init(container: ModelContainer, provider: any StepProvider) throws {
         repository = StepRepository(context: ModelContext(container))

@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		01847327FC247C769538118D /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6465A900B084E4C4C6EAF52 /* HistoryView.swift */; };
 		03AD58209597D23C8DA1E631 /* SkeletonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6497C5DC80A4CCE0D2C9F79 /* SkeletonTests.swift */; };
+		09291EB9A8FB606EE6AABF13 /* ActivityProgressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42E25E8FC75C2EBE8D789AD6 /* ActivityProgressTests.swift */; };
 		0F7CAD7AC0D41C62FA724E29 /* LocalStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05295E953AD13AC4D05D794A /* LocalStore.swift */; };
 		14C3DE61473693A952363353 /* SocialModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E06D2CE3475E9624074F106D /* SocialModel.swift */; };
 		1F4AF5208974EF063FBAEEDA /* StepStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A205DDC2EF63FF9BB93283BD /* StepStyle.swift */; };
@@ -21,6 +22,7 @@
 		50800FB1D4BA4A8C14067EA2 /* OutboxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAEA1D3610A3A05265027ADC /* OutboxTests.swift */; };
 		54A6BF27F05447DF97952F65 /* ScopedBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0879437F339D389483973CE9 /* ScopedBackend.swift */; };
 		5687438B6C4CB83D707503E4 /* StepTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C43A56D35131D8645D7962EB /* StepTests.swift */; };
+		77143EE9B92DB9EC01BE5D63 /* ActivityProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = D978ACFF647115DC814451AA /* ActivityProgress.swift */; };
 		77272567FD431257BA627FF4 /* StepMilestone.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47F1103D8BF64281F0586BD6 /* StepMilestone.swift */; };
 		7C00AE54D02DBA6A4AE4309E /* GroupsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 621E677D08E3D3298B03F13C /* GroupsView.swift */; };
 		7D413931AD4251E8B7ED4E50 /* PedometerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27EF4B891D13921E369C368E /* PedometerApp.swift */; };
@@ -70,6 +72,7 @@
 		2FE535683FC58087C4661341 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		368C486BEAA269CB8AFEAD2A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		419806AE7502BFB53E81EADD /* PedometerPOC.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PedometerPOC.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		42E25E8FC75C2EBE8D789AD6 /* ActivityProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityProgressTests.swift; sourceTree = "<group>"; };
 		47F1103D8BF64281F0586BD6 /* StepMilestone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepMilestone.swift; sourceTree = "<group>"; };
 		4AE3A1EE076C9ED614E9B260 /* SecureStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureStore.swift; sourceTree = "<group>"; };
 		4BEF306AA2E6616E49A6BAB2 /* GoalService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoalService.swift; sourceTree = "<group>"; };
@@ -89,6 +92,7 @@
 		BB2A1D18AD9B668EDEB0907A /* DayBoundaryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayBoundaryService.swift; sourceTree = "<group>"; };
 		C43A56D35131D8645D7962EB /* StepTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepTests.swift; sourceTree = "<group>"; };
 		D6465A900B084E4C4C6EAF52 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
+		D978ACFF647115DC814451AA /* ActivityProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityProgress.swift; sourceTree = "<group>"; };
 		DAEA1D3610A3A05265027ADC /* OutboxTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutboxTests.swift; sourceTree = "<group>"; };
 		E06D2CE3475E9624074F106D /* SocialModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialModel.swift; sourceTree = "<group>"; };
 		E6497C5DC80A4CCE0D2C9F79 /* SkeletonTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkeletonTests.swift; sourceTree = "<group>"; };
@@ -123,6 +127,7 @@
 		0DA6C60D106452558E6CB283 /* PedometerPOCTests */ = {
 			isa = PBXGroup;
 			children = (
+				42E25E8FC75C2EBE8D789AD6 /* ActivityProgressTests.swift */,
 				938364DF7B368DA9ECFE8643 /* AvatarTests.swift */,
 				2820CAC2ADE52BD4ACFE9AC8 /* FailureTests.swift */,
 				8265224620F6FDC6D44CFA32 /* GoalTests.swift */,
@@ -137,6 +142,7 @@
 		3CBAD172BA2DB07A09F9212E /* Domain */ = {
 			isa = PBXGroup;
 			children = (
+				D978ACFF647115DC814451AA /* ActivityProgress.swift */,
 				BB2A1D18AD9B668EDEB0907A /* DayBoundaryService.swift */,
 				4BEF306AA2E6616E49A6BAB2 /* GoalService.swift */,
 				47F1103D8BF64281F0586BD6 /* StepMilestone.swift */,
@@ -353,6 +359,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				09291EB9A8FB606EE6AABF13 /* ActivityProgressTests.swift in Sources */,
 				4B44CD48DAC15D66ECEBD217 /* AvatarTests.swift in Sources */,
 				D369FE5D4F945CEBFB6447D4 /* FailureTests.swift in Sources */,
 				DD9AA7041855C880CC53FA81 /* GoalTests.swift in Sources */,
@@ -375,6 +382,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				77143EE9B92DB9EC01BE5D63 /* ActivityProgress.swift in Sources */,
 				4E51208F0F7935E4119DA7BD /* AppModel.swift in Sources */,
 				22E9A4DD15A789DA5E2B1F8C /* DayBoundaryService.swift in Sources */,
 				FFB54AD3F382D6D169C14443 /* DeleteAccountView.swift in Sources */,
