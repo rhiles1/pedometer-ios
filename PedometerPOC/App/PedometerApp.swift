@@ -1,7 +1,6 @@
 import SwiftUI
 import SwiftData
 import AuthenticationServices
-import Charts
 
 @main
 struct PedometerApp: App {
@@ -37,6 +36,7 @@ struct PedometerApp: App {
                     let container = try ModelContainer(for: schema, configurations: [configuration])
                     model = try AppModel(container: container, provider: provider)
                     #if DEMO
+                    model?.settings.startedAt = model?.boundaries.days(ending: Date(), count: 7).last?.start
                     try model?.setGoal(8000)
                     model?.settings.motionEnabled = true
                     #endif
@@ -49,21 +49,29 @@ struct PedometerApp: App {
 struct RootView: View {
     @Bindable var model: AppModel
     @Environment(\.scenePhase) private var scenePhase
+    @State private var selectedTab = 0
     var body: some View {
-        TabView {
-            NavigationStack { TodayView(model: model) }.tabItem { Label("Today", systemImage: "figure.walk") }
-            NavigationStack { HistoryView(model: model) }
-                .tabItem { Label("History", systemImage: "chart.bar") }
-            NavigationStack { GroupsView(model: model) }
-                .tabItem { Label("Groups", systemImage: "person.3") }
-            NavigationStack { ProfileView(model: model) }
-                .tabItem { Label("Profile", systemImage: "person.crop.circle") }
+        VStack(spacing: 0) {
+            if model.isDemo {
+                Text("DEMO • Synthetic steps • Cloud disabled")
+                    .font(.caption2.bold()).foregroundStyle(.black)
+                    .frame(maxWidth: .infinity).padding(.vertical, 6).background(.yellow, ignoresSafeAreaEdges: [])
+            }
+            TabView(selection: $selectedTab) {
+                NavigationStack { TodayView(model: model, showHistory: { selectedTab = 1 }) }.tabItem { Label("Today", systemImage: "chart.bar.fill") }.tag(0)
+                NavigationStack { HistoryView(model: model) }
+                    .tabItem { Label("History", systemImage: "calendar") }.tag(1)
+                NavigationStack { GroupsView(model: model) }
+                    .tabItem { Label("Groups", systemImage: "person.3") }.tag(2)
+                NavigationStack { ProfileView(model: model) }
+                    .tabItem { Label("Profile", systemImage: "person.crop.circle") }.tag(3)
+            }
         }
+        .background(StepStyle.background)
         .id(model.owner)
-        .tint(.teal)
-        .safeAreaInset(edge: .top) {
-            if model.isDemo { Text("DEMO • Synthetic steps • Cloud disabled").font(.caption.bold()).frame(maxWidth: .infinity).padding(8).foregroundStyle(.black).background(.yellow) }
-        }
+        .tint(StepStyle.green)
+        .preferredColorScheme(.dark)
+        .fontDesign(.rounded)
         .task { model.startNetworkMonitoring(); await model.restoreAccount(); await model.refresh() }
         .task { await model.watchAuth() }
         .task {
@@ -78,56 +86,5 @@ struct RootView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: ASAuthorizationAppleIDProvider.credentialRevokedNotification)) { _ in Task { try? await model.signOut() } }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in Task { await model.refresh() } }
-    }
-}
-
-struct TodayView: View {
-    @Bindable var model: AppModel
-    @State private var showGoal = false
-    @ScaledMetric(relativeTo: .largeTitle) private var stepSize = 76
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                Label("iPhone only", systemImage: "iphone").font(.subheadline).foregroundStyle(.secondary)
-                Text(model.today.map { $0.steps.formatted() } ?? "—")
-                    .font(.system(size: stepSize, weight: .bold, design: .rounded)).minimumScaleFactor(0.5)
-                    .accessibilityLabel(model.today.map { "\($0.steps) steps today" } ?? "Steps unavailable")
-                Text("steps today").font(.title3)
-                Button(model.settings.startedAt == nil ? "Choose goal & home timezone" : "Edit personal goal") { showGoal = true }
-                if let day = model.today {
-                    ProgressView(value: min(Double(day.steps) / Double(model.settings.goal), 1))
-                    Text("\(Int((Double(day.steps) / Double(model.settings.goal) * 100).rounded()))% of your goal").font(.headline)
-                    Text("\(max(0, model.settings.goal - day.steps).formatted()) to your \(model.settings.goal.formatted()) goal")
-                    Text("Measured through \(day.measuredThrough.formatted(date: .omitted, time: .shortened))").font(.caption)
-                }
-                if !model.snapshots.isEmpty {
-                    VStack(alignment: .leading) {
-                        Text("Recent days").font(.headline)
-                        Chart(model.boundaries.days(ending: model.now, count: 7).reversed(), id: \.label) { day in
-                            if let item = model.snapshots.first(where: { $0.interval == day }) {
-                                BarMark(x: .value("Date", item.label), y: .value("Steps", item.steps))
-                                    .accessibilityLabel("\(item.label), \(item.steps) steps")
-                            }
-                        }.chartXScale(domain: model.boundaries.days(ending: model.now, count: 7).reversed().map(\.label)).frame(height: 110).chartXAxis(.hidden)
-                    }
-                }
-                Text(model.motionState.message)
-                if !model.online { Label("Offline · local tracking continues", systemImage: "wifi.slash") }
-                if model.social.userID != nil {
-                    Label(model.sync.status, systemImage: "icloud")
-                    if let synced = model.sync.lastSuccess { Text("Cloud accepted \(synced.formatted(date: .omitted, time: .shortened))").font(.caption) }
-                }
-                if let error = model.sensorError { Label(error, systemImage: "exclamationmark.triangle") }
-                if let error = model.storageError { Label(error, systemImage: "externaldrive.badge.exclamationmark") }
-                if !model.settings.motionEnabled {
-                    Button("Enable Motion & Fitness") { Task { await model.enableMotion() } }.buttonStyle(.borderedProminent).disabled(model.settings.startedAt == nil)
-                } else if model.motionState == .denied {
-                    Link("Open Settings", destination: URL(string: UIApplication.openSettingsURLString)!)
-                } else {
-                    Button("Refresh steps") { Task { await model.refresh() } }.disabled(model.isRefreshing)
-                }
-                Text("Open the app regularly to save recent history. Your iPhone keeps only about seven days available for retrieval.").font(.footnote).foregroundStyle(.secondary)
-            }.padding(24)
-        }.navigationTitle("Today").sheet(isPresented: $showGoal) { GoalEditor(model: model) }
     }
 }

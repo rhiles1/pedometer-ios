@@ -71,7 +71,7 @@ struct ProfileView: View {
                 Text("iPhone only. No Watch, HealthKit, GPS, advertising, or AI. Only group-eligible summaries are uploaded after consent. Open the app regularly to preserve history and update your groups.")
                 Text("Group summaries are retained for 30 days. Leaving removes that membership's shared steps. Profile photos cannot be recalled from someone who already downloaded them.")
             }
-        }.navigationTitle("Profile")
+        }.navigationTitle("Profile").stepSurface()
             .sheet(isPresented: $showGoal) { GoalEditor(model: model) }
             .sheet(isPresented: $showDeletion) { DeleteAccountView(model: model) }
             .confirmationDialog("Sign out? Your private account history stays on this phone and is hidden from other accounts.", isPresented: $showSignOut, titleVisibility: .visible) {
@@ -102,7 +102,7 @@ struct AvatarView: View {
     var body: some View {
         Group {
             if let data, let image = UIImage(data: data) { Image(uiImage: image).resizable().scaledToFill() }
-            else { Text(name.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined().uppercased()).font(.title2.bold()).frame(maxWidth: .infinity, maxHeight: .infinity).background(.teal.opacity(0.15)) }
+            else { Text(name.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined().uppercased()).font(.title2.bold()).frame(maxWidth: .infinity, maxHeight: .infinity).background(StepStyle.green.opacity(0.15)) }
         }.frame(width: 60, height: 60).clipShape(Circle()).accessibilityLabel("Profile picture for \(name)")
     }
 }

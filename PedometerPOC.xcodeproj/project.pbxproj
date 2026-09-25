@@ -11,6 +11,7 @@
 		03AD58209597D23C8DA1E631 /* SkeletonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6497C5DC80A4CCE0D2C9F79 /* SkeletonTests.swift */; };
 		0F7CAD7AC0D41C62FA724E29 /* LocalStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05295E953AD13AC4D05D794A /* LocalStore.swift */; };
 		14C3DE61473693A952363353 /* SocialModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E06D2CE3475E9624074F106D /* SocialModel.swift */; };
+		1F4AF5208974EF063FBAEEDA /* StepStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A205DDC2EF63FF9BB93283BD /* StepStyle.swift */; };
 		22E9A4DD15A789DA5E2B1F8C /* DayBoundaryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB2A1D18AD9B668EDEB0907A /* DayBoundaryService.swift */; };
 		24952E76D80BB4B199AA1A28 /* GroupRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82649536FF9B192F00EFC42E /* GroupRepository.swift */; };
 		2F4539861554AE3F7DBF74A5 /* SecureStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AE3A1EE076C9ED614E9B260 /* SecureStore.swift */; };
@@ -28,6 +29,7 @@
 		AD9AAF5DF438F7998F4C0CEA /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FDE45650012FC98FED79944 /* ProfileView.swift */; };
 		BD250C401B1FE24F5ABB1A9E /* StepProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2395D9B16EA8926CF5CB8100 /* StepProvider.swift */; };
 		BEE1D3A0AEA0F55471ED5779 /* SyncCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7578A622F6EB710FBC85056 /* SyncCoordinator.swift */; };
+		C733EFD71E02B2C33A4B0125 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9214523AA3BB408F13ED6D1 /* TodayView.swift */; };
 		D369FE5D4F945CEBFB6447D4 /* FailureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2820CAC2ADE52BD4ACFE9AC8 /* FailureTests.swift */; };
 		D66AF7148A99FC04596A07D0 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F02573909A67BEB4457DFF94 /* PrivacyInfo.xcprivacy */; };
 		DD9AA7041855C880CC53FA81 /* GoalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8265224620F6FDC6D44CFA32 /* GoalTests.swift */; };
@@ -72,6 +74,8 @@
 		938364DF7B368DA9ECFE8643 /* AvatarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarTests.swift; sourceTree = "<group>"; };
 		9A49DB15CAA0B9C75F9B3573 /* PedometerPOCUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PedometerPOCUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9FDE45650012FC98FED79944 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		A205DDC2EF63FF9BB93283BD /* StepStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepStyle.swift; sourceTree = "<group>"; };
+		A9214523AA3BB408F13ED6D1 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
 		B7578A622F6EB710FBC85056 /* SyncCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncCoordinator.swift; sourceTree = "<group>"; };
 		BB2A1D18AD9B668EDEB0907A /* DayBoundaryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayBoundaryService.swift; sourceTree = "<group>"; };
 		C43A56D35131D8645D7962EB /* StepTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepTests.swift; sourceTree = "<group>"; };
@@ -208,6 +212,8 @@
 				D6465A900B084E4C4C6EAF52 /* HistoryView.swift */,
 				1627E258884D6BE6A0E7EA33 /* LeaderboardView.swift */,
 				9FDE45650012FC98FED79944 /* ProfileView.swift */,
+				A205DDC2EF63FF9BB93283BD /* StepStyle.swift */,
+				A9214523AA3BB408F13ED6D1 /* TodayView.swift */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -368,7 +374,9 @@
 				2F4539861554AE3F7DBF74A5 /* SecureStore.swift in Sources */,
 				14C3DE61473693A952363353 /* SocialModel.swift in Sources */,
 				BD250C401B1FE24F5ABB1A9E /* StepProvider.swift in Sources */,
+				1F4AF5208974EF063FBAEEDA /* StepStyle.swift in Sources */,
 				BEE1D3A0AEA0F55471ED5779 /* SyncCoordinator.swift in Sources */,
+				C733EFD71E02B2C33A4B0125 /* TodayView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

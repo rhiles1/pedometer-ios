@@ -74,8 +74,8 @@ struct SensorFailure: LocalizedError, Sendable {
     let state: MotionState = .authorized
     let isMock = true
     func query(_ interval: DayInterval, through: Date) async throws -> Measurement {
-        let seed = interval.label.utf8.reduce(0) { $0 + Int($1) }
-        return Measurement(steps: (seed * 37) % 12000, measuredThrough: min(through, interval.end), queriedAt: through)
+        let seed = interval.label.utf8.reduce(0) { ($0 * 31 + Int($1)) % 65521 }
+        return Measurement(steps: 3500 + (seed * 7919) % 15000, measuredThrough: min(through, interval.end), queriedAt: through)
     }
     func start(_ interval: DayInterval, receive: @escaping @MainActor @Sendable (Result<Measurement, SensorFailure>) -> Void) {}
     func stop() {}

@@ -27,7 +27,7 @@ struct GroupsView: View {
                     Text("Rankings compare raw steps. Every goal is personal; groups have no shared targets.").font(.footnote)
                 }.refreshable { await model.social.loadGroups() }
             }
-        }.navigationTitle("Groups")
+        }.navigationTitle("Groups").stepSurface()
             .navigationDestination(for: WalkingGroup.self) { GroupDetailView(model: model, group: $0) }
             .sheet(isPresented: $showCreate) { GroupEntryView(model: model, joining: false) }
             .sheet(isPresented: $showJoin) { GroupEntryView(model: model, joining: true) }
@@ -68,7 +68,7 @@ struct GroupEntryView: View {
                 }
                 if let error { Text(error).foregroundStyle(.red) }
                 if busy { ProgressView() }
-            }.navigationTitle(joining ? "Join a group" : "New group").toolbar { Button("Cancel") { dismiss() } }
+            }.navigationTitle(joining ? "Join a group" : "New group").stepSurface().toolbar { Button("Cancel") { dismiss() } }
         }
     }
     func run(_ operation: @escaping @MainActor () async throws -> Void) {
@@ -116,7 +116,7 @@ struct GroupDetailView: View {
                 }
             } else { Button("Leave group", role: .destructive) { confirming = "Leave this group and delete your shared steps?"; showConfirmation = true } }
             if let error { Text(error).foregroundStyle(.red) }
-        }.navigationTitle(group.name)
+        }.navigationTitle(group.name).stepSurface()
             .task { renamed = group.name; await refresh() }
             .refreshable { await refresh() }
             .confirmationDialog(confirming ?? "Confirm", isPresented: $showConfirmation, titleVisibility: .visible) {

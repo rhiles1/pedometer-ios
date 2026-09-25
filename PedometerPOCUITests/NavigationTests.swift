@@ -8,11 +8,15 @@ final class NavigationTests: XCTestCase {
             XCTAssertTrue(app.tabBars.buttons[title].exists)
             app.tabBars.buttons[title].tap()
         }
+        app.tabBars.buttons["Today"].tap()
+        app.buttons["View history"].tap()
+        XCTAssertTrue(app.navigationBars["History"].exists)
     }
     @MainActor func testGoalOnboardingAndHonestMissingHistory() {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing"]
         app.launch()
+        XCTAssertTrue(app.staticTexts["Steps unavailable"].waitForExistence(timeout: 5))
         app.buttons["Choose goal & home timezone"].tap()
         let input = app.textFields["goalInput"]
         XCTAssertTrue(input.waitForExistence(timeout: 5))
