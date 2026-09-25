@@ -26,7 +26,7 @@ struct TodayView: View {
                 }
                 hero
                 weeklyChart
-                status
+                trackingNotice
             }.padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 28)
         }
         .stepSurface()
@@ -70,40 +70,26 @@ struct TodayView: View {
             }
             if recentReadings.isEmpty {
                 Text("No saved readings yet. Gaps are unknown, not zero.").font(.caption).foregroundStyle(StepStyle.muted)
-            } else {
-                Text("✓ Goal reached  ·  Orange: below goal  ·  Gray: no goal")
-                    .font(.caption2).foregroundStyle(StepStyle.muted)
             }
         }
     }
-    private var status: some View {
+    private var trackingNotice: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if !model.isDemo {
-                Label("This iPhone only", systemImage: "iphone").font(.subheadline.weight(.semibold))
+            if model.motionState != .authorized && model.motionState != .unsupported {
+                Text(model.motionState.message).font(.subheadline)
             }
-            if model.motionState != .authorized { Text(model.motionState.message).font(.subheadline) }
-            if let day = model.today {
-                Text("Measured through \(day.measuredThrough.formatted(date: .omitted, time: .shortened)) · \(TimeZonePresentation.city(model.settings.timezone))")
-                    .font(.caption).foregroundStyle(StepStyle.muted)
+            if let error = model.sensorError {
+                Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(StepStyle.orange)
             }
-            if !model.online { Label("Offline · local tracking continues", systemImage: "wifi.slash") }
-            if model.social.userID != nil {
-                Label(model.sync.status, systemImage: "icloud")
-                if let synced = model.sync.lastSuccess { Text("Cloud accepted \(synced.formatted(date: .omitted, time: .shortened))").font(.caption) }
+            if let error = model.storageError {
+                Label(error, systemImage: "externaldrive.badge.exclamationmark").foregroundStyle(StepStyle.orange)
             }
-            if let error = model.sensorError { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(StepStyle.orange) }
-            if let error = model.storageError { Label(error, systemImage: "externaldrive.badge.exclamationmark").foregroundStyle(StepStyle.orange) }
-            if !model.settings.motionEnabled {
+            if model.motionState == .denied {
+                Link("Open Settings", destination: URL(string: UIApplication.openSettingsURLString)!)
+            } else if !model.settings.motionEnabled && model.motionState != .unsupported {
                 Button("Enable Motion & Fitness") { Task { await model.enableMotion() } }
                     .buttonStyle(.borderedProminent).foregroundStyle(StepStyle.background).disabled(model.settings.startedAt == nil)
-            } else if model.motionState == .denied {
-                Link("Open Settings", destination: URL(string: UIApplication.openSettingsURLString)!)
-            } else {
-                Button("Refresh steps", systemImage: "arrow.clockwise") { Task { await model.refresh() } }.disabled(model.isRefreshing)
             }
-            Text("Open regularly to preserve history. Your iPhone keeps about seven days available for retrieval.")
-                .font(.caption).foregroundStyle(StepStyle.muted)
-        }.frame(maxWidth: .infinity, alignment: .leading).padding(18)
-            .background(StepStyle.surface, in: RoundedRectangle(cornerRadius: 22))
+        }.font(.caption).frame(maxWidth: .infinity, alignment: .leading)
     }
 }

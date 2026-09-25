@@ -22,6 +22,10 @@ import Supabase
     @ObservationIgnored private var networkStarted = false
     @ObservationIgnored private var backgroundTask: Task<Void, Never>?
     @ObservationIgnored private var backgroundID: UIBackgroundTaskIdentifier = .invalid
+    @ObservationIgnored private var todayQueryScope: ReadingContext?
+    @ObservationIgnored private var liveInterval: DayInterval?
+    private(set) var isForeground = true
+    static let foregroundPollSeconds = 2
     var now = Date()
     var owner = "guest"
     var source: String
@@ -133,7 +137,7 @@ import Supabase
         network.start(queue: DispatchQueue(label: "Pedometer.connectivity"))
     }
     func enterBackground() {
-        suspend()
+        setForegroundActive(false)
         backgroundID = UIApplication.shared.beginBackgroundTask(withName: "Flush saved step snapshots") { [weak self] in
             Task { @MainActor in self?.endBackground() }
         }
@@ -184,15 +188,47 @@ import Supabase
         do { try repository.context.save() } catch { storageError = error.localizedDescription; return }
         await refresh()
     }
-    func suspend() { provider.stop(); generation = UUID(); isRefreshing = false }
+    func setForegroundActive(_ active: Bool) {
+        isForeground = active
+        if !active { suspend() }
+    }
+    func suspend() {
+        provider.stop(); liveInterval = nil; todayQueryScope = nil
+        generation = UUID(); isRefreshing = false
+    }
     func tick() async {
+        guard isForeground, !Task.isCancelled else { return }
         let oldDay = boundaries.day(containing: now)
         now = Date()
-        if oldDay != boundaries.day(containing: now) { await refresh() }
-        await sync.perform(model: self)
+        if oldDay != boundaries.day(containing: now) || motionState != provider.state {
+            await refresh()
+        } else {
+            await refreshToday()
+        }
+    }
+    /// A short foreground query supplements the uninterrupted live stream.
+    /// It never re-queries history or starts a network request on the fast loop.
+    private func refreshToday() async {
+        guard isForeground, !isRefreshing, todayQueryScope == nil,
+              settings.motionEnabled, motionState == .authorized else { return }
+        let captured = scope, interval = boundaries.day(containing: now)
+        todayQueryScope = captured
+        defer { if todayQueryScope == captured { todayQueryScope = nil } }
+        startLive(interval, captured: captured)
+        do {
+            let reading = try await provider.query(interval, through: now)
+            guard captured == scope, isForeground, !Task.isCancelled else { return }
+            guard boundaries.day(containing: Date()) == interval else { await refresh(); return }
+            try accept(reading, interval: interval, captured: captured)
+            sensorError = nil
+        } catch {
+            guard captured == scope, isForeground, !Task.isCancelled else { return }
+            sensorError = "Saved values may be stale. \(error.localizedDescription)"
+        }
     }
     func refresh() async {
-        provider.stop(); generation = UUID()
+        guard isForeground, !Task.isCancelled else { return }
+        suspend()
         let captured = scope
         now = Date(); motionState = provider.state
         reload()
@@ -200,6 +236,8 @@ import Supabase
         isRefreshing = true
         defer { if captured == scope { isRefreshing = false; Task { await sync.perform(model: self) } } }
         let todayInterval = boundaries.day(containing: now)
+        // Begin live delivery immediately; history retrieval must not delay it.
+        if motionState == .authorized { startLive(todayInterval, captured: captured) }
         for interval in boundaries.retrievableDays(now: now) {
             do {
                 let reading = try await provider.query(interval, through: now)
@@ -212,10 +250,16 @@ import Supabase
             }
             motionState = provider.state
             if motionState == .denied || motionState == .restricted { break }
+            if motionState == .authorized { startLive(todayInterval, captured: captured) }
         }
         guard captured == scope, motionState == .authorized else { return }
+        startLive(todayInterval, captured: captured)
+    }
+    private func startLive(_ todayInterval: DayInterval, captured: ReadingContext) {
+        guard isForeground, captured == scope, liveInterval != todayInterval else { return }
+        liveInterval = todayInterval
         provider.start(todayInterval) { [weak self] result in
-            guard let self, captured == self.scope else { return }
+            guard let self, self.isForeground, captured == self.scope else { return }
             // Never allow a cumulative old-day live stream to become today's total.
             guard self.boundaries.day(containing: Date()) == todayInterval else {
                 Task { await self.refresh() }; return
@@ -224,7 +268,9 @@ import Supabase
             case .success(let reading):
                 do { try self.accept(reading, interval: todayInterval, captured: captured); self.sensorError = nil }
                 catch { self.storageError = error.localizedDescription }
-            case .failure(let error): self.sensorError = "Saved values may be stale. \(error.localizedDescription)"
+            case .failure(let error):
+                self.liveInterval = nil // Retry the stream on the next foreground tick.
+                self.sensorError = "Saved values may be stale. \(error.localizedDescription)"
             }
         }
     }

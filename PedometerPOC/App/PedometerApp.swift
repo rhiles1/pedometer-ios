@@ -65,15 +65,27 @@ struct RootView: View {
         .tint(StepStyle.green)
         .preferredColorScheme(.dark)
         .fontDesign(.rounded)
-        .task { model.startNetworkMonitoring(); await model.restoreAccount(); await model.refresh() }
-        .task { await model.watchAuth() }
         .task {
+            model.setForegroundActive(scenePhase == .active)
+            model.startNetworkMonitoring(); await model.restoreAccount(); await model.refresh()
+        }
+        .task { await model.watchAuth() }
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(15))
+                do { try await Task.sleep(for: .seconds(AppModel.foregroundPollSeconds)) } catch { return }
                 if scenePhase == .active { await model.tick() }
             }
         }
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .seconds(15)) } catch { return }
+                if scenePhase == .active { await model.sync.perform(model: model) }
+            }
+        }
         .onChange(of: scenePhase) { _, phase in
+            model.setForegroundActive(phase == .active)
             if phase == .active { model.endBackground(); Task { await model.refresh() } }
             else if phase == .background { model.enterBackground() } else { model.suspend() }
         }

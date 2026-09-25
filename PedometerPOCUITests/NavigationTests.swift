@@ -19,6 +19,8 @@ final class NavigationTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Steps unavailable"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Edit personal goal"].exists)
         XCTAssertFalse(app.buttons["Daily goal"].exists)
+        XCTAssertFalse(app.buttons["Refresh steps"].exists)
+        XCTAssertFalse(app.staticTexts["This iPhone only"].exists)
         app.tabBars.buttons["Settings"].tap()
         app.buttons["homeTimezone"].tap()
         app.buttons["Choose home time zone"].tap()
