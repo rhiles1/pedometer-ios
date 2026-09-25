@@ -29,17 +29,25 @@ targets:
   PedometerPOC:
     type: application
     platform: iOS
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+      Demo: Config/Base.xcconfig
+    info:
+      path: PedometerPOC/Resources/Info.plist
+      properties:
+        SUPABASE_URL: $(SUPABASE_URL)
+        SUPABASE_PUBLISHABLE_KEY: $(SUPABASE_PUBLISHABLE_KEY)
     sources: [PedometerPOC]
     dependencies:
       - package: Supabase
     settings:
       base:
+        TARGETED_DEVICE_FAMILY: '1'
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_IDENTIFIER)
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: PedometerPOC
         INFOPLIST_KEY_NSMotionUsageDescription: "We use your iPhone's motion data to show your steps and, when you choose to join a group, share your daily totals with that group."
-        INFOPLIST_KEY_SUPABASE_URL: $(SUPABASE_URL)
-        INFOPLIST_KEY_SUPABASE_PUBLISHABLE_KEY: $(SUPABASE_PUBLISHABLE_KEY)
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait

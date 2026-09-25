@@ -60,6 +60,7 @@
 		27EF4B891D13921E369C368E /* PedometerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PedometerApp.swift; sourceTree = "<group>"; };
 		2820CAC2ADE52BD4ACFE9AC8 /* FailureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FailureTests.swift; sourceTree = "<group>"; };
 		2C6CCC7D9A5435F797CFD43A /* NavigationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationTests.swift; sourceTree = "<group>"; };
+		368C486BEAA269CB8AFEAD2A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		419806AE7502BFB53E81EADD /* PedometerPOC.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PedometerPOC.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4AE3A1EE076C9ED614E9B260 /* SecureStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureStore.swift; sourceTree = "<group>"; };
 		4BEF306AA2E6616E49A6BAB2 /* GoalService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoalService.swift; sourceTree = "<group>"; };
@@ -98,6 +99,7 @@
 		0680687B62637AA3D3F102F0 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				368C486BEAA269CB8AFEAD2A /* Info.plist */,
 				6FA06953177479B5D5275AA2 /* PedometerPOC.entitlements */,
 				F02573909A67BEB4457DFF94 /* PrivacyInfo.xcprivacy */,
 			);
@@ -568,15 +570,15 @@
 		};
 		81702FA60C57CBBA290AE07F /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = F421AF28074B0E8A0A4BF6D1 /* Base.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = PedometerPOC/Resources/PedometerPOC.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PedometerPOC/Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = PedometerPOC;
 				INFOPLIST_KEY_NSMotionUsageDescription = "We use your iPhone's motion data to show your steps and, when you choose to join a group, share your daily totals with that group.";
-				INFOPLIST_KEY_SUPABASE_PUBLISHABLE_KEY = "$(SUPABASE_PUBLISHABLE_KEY)";
-				INFOPLIST_KEY_SUPABASE_URL = "$(SUPABASE_URL)";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -586,7 +588,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER)";
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -609,15 +611,15 @@
 		};
 		B6B9468B37EA09D9AE98DC82 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = F421AF28074B0E8A0A4BF6D1 /* Base.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = PedometerPOC/Resources/PedometerPOC.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PedometerPOC/Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = PedometerPOC;
 				INFOPLIST_KEY_NSMotionUsageDescription = "We use your iPhone's motion data to show your steps and, when you choose to join a group, share your daily totals with that group.";
-				INFOPLIST_KEY_SUPABASE_PUBLISHABLE_KEY = "$(SUPABASE_PUBLISHABLE_KEY)";
-				INFOPLIST_KEY_SUPABASE_URL = "$(SUPABASE_URL)";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -627,7 +629,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER)";
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -667,15 +669,15 @@
 		};
 		F1B1BA55B3976B50C7C37E7C /* Demo */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = F421AF28074B0E8A0A4BF6D1 /* Base.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = PedometerPOC/Resources/PedometerPOC.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PedometerPOC/Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Pedometer DEMO";
 				INFOPLIST_KEY_NSMotionUsageDescription = "We use your iPhone's motion data to show your steps and, when you choose to join a group, share your daily totals with that group.";
-				INFOPLIST_KEY_SUPABASE_PUBLISHABLE_KEY = "$(SUPABASE_PUBLISHABLE_KEY)";
-				INFOPLIST_KEY_SUPABASE_URL = "$(SUPABASE_URL)";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -685,7 +687,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER).demo";
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Demo;
 		};
