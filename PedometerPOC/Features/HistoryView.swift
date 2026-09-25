@@ -64,24 +64,31 @@ struct HistoryView: View {
 struct GoalEditor: View {
     @Bindable var model: AppModel
     @Environment(\.dismiss) private var dismiss
-    @State private var target = "8000"
+    @State private var target = "10000"
     @State private var timezone = TimeZone.current.identifier
     @State private var error: String?
+    @FocusState private var customFocused: Bool
     var presets: some View {
-        ForEach([5000, 8000, 10000], id: \.self) { value in
-            Button(value.formatted()) { target = String(value) }.buttonStyle(.bordered)
+        ForEach([5000, 8000, 10000, 15000, 20000, 30000], id: \.self) { value in
+            Button(value.formatted()) { target = String(value); customFocused = false }
+                .buttonStyle(.bordered)
+                .tint(target == String(value) ? StepStyle.green : StepStyle.muted)
+                .frame(maxWidth: .infinity)
         }
     }
     var body: some View {
         NavigationStack {
             Form {
                 Section("Your daily goal") {
-                    TextField("Steps", text: $target).keyboardType(.numberPad).accessibilityIdentifier("goalInput")
-                    ViewThatFits(in: .horizontal) {
-                        HStack { presets }.fixedSize(horizontal: true, vertical: false)
-                        VStack(alignment: .leading) { presets }
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 90))], spacing: 10) { presets }
+                    Button("Custom", systemImage: "pencil") { customFocused = true }
+                    HStack {
+                        Text("Custom goal")
+                        TextField("Steps", text: $target).keyboardType(.numberPad)
+                            .multilineTextAlignment(.trailing).focused($customFocused)
+                            .accessibilityLabel("Custom goal in steps").accessibilityIdentifier("goalInput")
                     }
-                    Text("8,000 is a starting suggestion, not medical advice.").font(.footnote)
+                    Text("10,000 is the default. Choose the daily goal that works for you.").font(.footnote)
                 }
                 Section("Your day") {
                     if model.settings.startedAt == nil {

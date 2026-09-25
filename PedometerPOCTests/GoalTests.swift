@@ -8,6 +8,7 @@ struct GoalTests {
         let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(isStoredInMemoryOnly: true)])
         let context = ModelContext(container)
         let settings = PersonalSettings(owner: "guest", timezone: "America/New_York")
+        #expect(settings.goal == 10000)
         context.insert(settings)
         let formatter = ISO8601DateFormatter()
         let first = formatter.date(from: "2026-03-07T15:00:00Z")!

@@ -36,7 +36,7 @@ import SwiftData
     var startedAt: Date?
     var motionEnabled: Bool
     init(owner: String, timezone: String = TimeZone.current.identifier) {
-        self.owner = owner; self.timezone = timezone; goal = 8000; motionEnabled = false
+        self.owner = owner; self.timezone = timezone; goal = 10000; motionEnabled = false
     }
 }
 

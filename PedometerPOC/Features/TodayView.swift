@@ -88,8 +88,9 @@ struct TodayView: View {
     }
     private var status: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label(model.isDemo ? "Demo readings · not live measurements" : "This iPhone only", systemImage: "iphone")
-                .font(.subheadline.weight(.semibold))
+            if !model.isDemo {
+                Label("This iPhone only", systemImage: "iphone").font(.subheadline.weight(.semibold))
+            }
             if model.motionState != .authorized { Text(model.motionState.message).font(.subheadline) }
             if let day = model.today {
                 Text("Measured through \(day.measuredThrough.formatted(date: .omitted, time: .shortened)) · \(model.settings.timezone)")

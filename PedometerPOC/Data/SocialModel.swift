@@ -37,7 +37,7 @@ struct AvatarParams: Encodable { let p_path: String? }
     init(isDemo: Bool) {
         #if DEMO
         client = nil
-        configurationMessage = "Demo is isolated. Synthetic measurements cannot be uploaded."
+        configurationMessage = "Cloud features are unavailable in this build."
         #else
         let info = Bundle.main.infoDictionary ?? [:]
         if !isDemo, let raw = info["SUPABASE_URL"] as? String, let url = URL(string: raw), url.scheme == "https", url.host != nil,

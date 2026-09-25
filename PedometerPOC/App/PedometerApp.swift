@@ -37,7 +37,7 @@ struct PedometerApp: App {
                     model = try AppModel(container: container, provider: provider)
                     #if DEMO
                     model?.settings.startedAt = model?.boundaries.days(ending: Date(), count: 7).last?.start
-                    try model?.setGoal(8000)
+                    try model?.setGoal(10000)
                     model?.settings.motionEnabled = true
                     #endif
                 } catch { startupError = error.localizedDescription }
@@ -51,21 +51,14 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab = 0
     var body: some View {
-        VStack(spacing: 0) {
-            if model.isDemo {
-                Text("DEMO • Synthetic steps • Cloud disabled")
-                    .font(.caption2.bold()).foregroundStyle(.black)
-                    .frame(maxWidth: .infinity).padding(.vertical, 6).background(.yellow, ignoresSafeAreaEdges: [])
-            }
-            TabView(selection: $selectedTab) {
-                NavigationStack { TodayView(model: model, showHistory: { selectedTab = 1 }) }.tabItem { Label("Today", systemImage: "chart.bar.fill") }.tag(0)
-                NavigationStack { HistoryView(model: model) }
-                    .tabItem { Label("History", systemImage: "calendar") }.tag(1)
-                NavigationStack { GroupsView(model: model) }
-                    .tabItem { Label("Groups", systemImage: "person.3") }.tag(2)
-                NavigationStack { ProfileView(model: model) }
-                    .tabItem { Label("Profile", systemImage: "person.crop.circle") }.tag(3)
-            }
+        TabView(selection: $selectedTab) {
+            NavigationStack { TodayView(model: model, showHistory: { selectedTab = 1 }) }.tabItem { Label("Today", systemImage: "chart.bar.fill") }.tag(0)
+            NavigationStack { HistoryView(model: model) }
+                .tabItem { Label("History", systemImage: "calendar") }.tag(1)
+            NavigationStack { GroupsView(model: model) }
+                .tabItem { Label("Groups", systemImage: "person.3") }.tag(2)
+            NavigationStack { ProfileView(model: model) }
+                .tabItem { Label("Profile", systemImage: "person.crop.circle") }.tag(3)
         }
         .background(StepStyle.background)
         .id(model.owner)
