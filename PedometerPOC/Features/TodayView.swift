@@ -8,9 +8,10 @@ struct TodayView: View {
     private struct CelebrationReading: Equatable {
         let key: String
         let steps: Int
+        let goal: Int
     }
     private var celebrationReading: CelebrationReading? {
-        model.today.map { CelebrationReading(key: $0.key, steps: $0.steps) }
+        model.today.map { CelebrationReading(key: $0.key, steps: $0.steps, goal: model.settings.goal) }
     }
     @ScaledMetric(relativeTo: .largeTitle) private var stepSize = 108
     private var todayColor: Color {
@@ -54,22 +55,26 @@ struct TodayView: View {
         }
         .task(id: celebration?.id) {
             guard let celebration else { return }
+            let haptic = UINotificationFeedbackGenerator()
+            haptic.prepare()
+            haptic.notificationOccurred(.success)
             UIAccessibility.post(notification: .announcement, argument: celebration.message)
             do { try await Task.sleep(for: .seconds(4)) } catch { return }
             self.celebration = nil
         }
     }
     private func replayConfetti() {
-        guard isVisible, model.isForeground else { return }
-        let tier = StepMilestone.reached(steps: model.today?.steps ?? 0)
-        celebration = MilestoneCelebration(milestone: tier ?? .tenThousand, caption: tier == nil ? "Keep moving!" : nil)
+        guard isVisible, scenePhase == .active, model.isForeground else { return }
+        let tier = StepMilestone.reached(steps: model.today?.steps ?? 0, goal: model.settings.goal)
+        celebration = MilestoneCelebration(milestone: tier ?? .goal, goal: model.settings.goal,
+                                          caption: tier == nil ? "Keep moving!" : nil)
     }
     private func celebrateIfNeeded() {
         guard isVisible, scenePhase == .active, model.isForeground,
               let day = model.today, day.interval == model.boundaries.day(containing: Date()) else { return }
         do {
-            if let milestone = try StepMilestone.claim(day, context: model.repository.context) {
-                celebration = MilestoneCelebration(milestone: milestone)
+            if let milestone = try StepMilestone.claim(day, goal: model.settings.goal, context: model.repository.context) {
+                celebration = MilestoneCelebration(milestone: milestone, goal: model.settings.goal)
             }
         } catch { model.storageError = "Could not save your milestone. \(error.localizedDescription)" }
     }

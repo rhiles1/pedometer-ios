@@ -3,20 +3,20 @@ import SwiftUI
 extension StepMilestone {
     var palette: [Color] {
         switch self {
-        case .tenThousand: [StepStyle.green, Color.mint, Color.yellow, Color.white]
-        case .twentyThousand: [Color.cyan, Color.blue, Color.teal, Color.white]
-        case .thirtyThousand: [Color.purple, Color.pink, Color.orange, Color.yellow]
+        case .goal: [StepStyle.green, Color.mint, Color.yellow, Color.white]
+        case .doubleGoal: [Color.cyan, Color.blue, Color.teal, Color.white]
+        case .tripleGoal: [Color.purple, Color.pink, Color.orange, Color.yellow]
         }
     }
-    var message: String { "\(rawValue.formatted()) steps!" }
 }
 
 struct MilestoneCelebration: Identifiable {
     let id = UUID()
     let milestone: StepMilestone
+    var goal: Int = 10000
     let startedAt = Date()
     var caption: String? = nil
-    var message: String { caption ?? milestone.message }
+    var message: String { caption ?? "\((goal * milestone.rawValue).formatted()) steps!" }
 }
 
 /// Bounded, decorative particles only. This view never creates step readings.
@@ -65,6 +65,6 @@ struct MilestoneConfetti: View {
     }
 }
 
-#Preview("10k · Green") { MilestoneConfetti(celebration: .init(milestone: .tenThousand)).background(StepStyle.background) }
-#Preview("20k · Blue") { MilestoneConfetti(celebration: .init(milestone: .twentyThousand)).background(StepStyle.background) }
-#Preview("30k · Purple & gold") { MilestoneConfetti(celebration: .init(milestone: .thirtyThousand)).background(StepStyle.background) }
+#Preview("10k · Green") { MilestoneConfetti(celebration: .init(milestone: .goal)).background(StepStyle.background) }
+#Preview("20k · Blue") { MilestoneConfetti(celebration: .init(milestone: .doubleGoal)).background(StepStyle.background) }
+#Preview("30k · Purple & gold") { MilestoneConfetti(celebration: .init(milestone: .tripleGoal)).background(StepStyle.background) }
