@@ -36,6 +36,8 @@ targets:
     info:
       path: PedometerPOC/Resources/Info.plist
       properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         SUPABASE_URL: $(SUPABASE_URL)
         SUPABASE_PUBLISHABLE_KEY: $(SUPABASE_PUBLISHABLE_KEY)
     sources: [PedometerPOC]
@@ -44,9 +46,11 @@ targets:
     settings:
       base:
         TARGETED_DEVICE_FAMILY: '1'
+        MARKETING_VERSION: '1.0'
+        CURRENT_PROJECT_VERSION: '1'
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_IDENTIFIER)
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: PedometerPOC
+        INFOPLIST_KEY_CFBundleDisplayName: Pedometer
         INFOPLIST_KEY_NSMotionUsageDescription: "We use your iPhone's motion data to show your steps and, when you choose to join a group, share your daily totals with that group."
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES

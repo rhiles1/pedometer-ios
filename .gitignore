@@ -12,3 +12,9 @@ Config/Local.xcconfig
 !.env.example
 supabase/.temp/
 supabase/.branches/
+*.xcarchive/
+*.ipa
+*.dSYM/
+*.p8
+*.p12
+*.mobileprovision
